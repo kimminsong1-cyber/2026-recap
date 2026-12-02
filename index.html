@@ -141,12 +141,12 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-black mb-1.5">내 닉네임 *</label>
-              <input type="text" id="input-nickname" placeholder="예: 민송, 명곤이" maxlength="14"
+              <input type="text" id="input-nickname" placeholder="예: 갓생호소인, 침대지박령" maxlength="14"
                 class="w-full px-3.5 py-2.5 text-sm font-bold bg-white border-2 border-[#161616] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FF4D8D]" />
             </div>
             <div>
               <label class="block text-xs font-black mb-1.5">모임 / 그룹 태그 (선택)</label>
-              <input type="text" id="input-group" placeholder="예: 2026 망년회 멤버들" maxlength="20"
+              <input type="text" id="input-group" placeholder="예: 2026 생존신고방" maxlength="20"
                 class="w-full px-3.5 py-2.5 text-sm font-bold bg-white border-2 border-[#161616] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FF4D8D]" />
             </div>
           </div>
@@ -269,8 +269,8 @@
       <div class="neo-box-sm p-3.5 rounded-xl bg-[#FAF8F2] flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 text-xs font-black">
           <span>💬 댓글 작성자 이름:</span>
-          <input type="text" id="commenter-name" placeholder="친구 닉네임 입력" maxlength="12"
-            class="px-2.5 py-1 text-xs font-bold bg-white border-2 border-[#161616] rounded-lg w-32 focus:outline-none focus:ring-2 focus:ring-[#FF4D8D]" />
+          <input type="text" id="commenter-name" placeholder="예: 지나가던 행인1" maxlength="12"
+            class="px-2.5 py-1 text-xs font-bold bg-white border-2 border-[#161616] rounded-lg w-36 focus:outline-none focus:ring-2 focus:ring-[#FF4D8D]" />
         </div>
         <span class="text-[11px] text-neutral-600 font-medium">각 월과 챕터 아래에서 바로 댓글을 남길 수 있어요!</span>
       </div>
@@ -369,10 +369,10 @@
         id: 'sec1',
         num: '01',
         title: '올해의 가장 큰 이슈',
-        sub: '수능이면 수능, 시험이면 시험, 취업이면 취업...',
+        sub: '힘들지않아거친정글속에뛰어든건나니까...암오케...',
         questions: [
-          { key: 'q1', label: 'Q1. 올해 제일 중요했던 일 하나', placeholder: '예: 새로운 팀으로 직무 전환 성공!' },
-          { key: 'q2', label: 'Q2. 무엇을 성취했는지?', placeholder: '예: 첫 대형 캠페인 런칭부터 목표 매출 달성까지 완주' },
+          { key: 'q1', label: 'Q1. 올해 제일 중요했던 일 하나', placeholder: '예: 자격증 합격 & 갓생 루틴 정착!' },
+          { key: 'q2', label: 'Q2. 무엇을 성취했는지?', placeholder: '예: 미루던 프로젝트 끝까지 완주하기' },
           { key: 'q3', label: 'Q3. 이루면서 가장 많이 느낀 점은?', placeholder: '예: 일단 부딪혀보면 어떻게든 길이 열린다는 자신감' }
         ]
       },
@@ -383,7 +383,7 @@
         sub: 'MUSIC IS MY LIFE... 🎵',
         questions: [
           { key: 'q1', label: 'Q1. 올해 새해 첫 곡은?', placeholder: '예: 우주소녀 - 이루리' },
-          { key: 'q2', label: 'Q2. 가장 많이 들은 노래 TOP 1', placeholder: '예: 한로로 - 입춘' },
+          { key: 'q2', label: 'Q2. 가장 많이 들은 노래 TOP 1', placeholder: '예: 데이식스 - 한 페이지가 될 수 있게' },
           { key: 'q3', label: 'Q3. 좋았던 앨범 3선', placeholder: '예: 1) ... 2) ... 3) ...' }
         ]
       },
@@ -391,10 +391,10 @@
         id: 'sec3',
         num: '03',
         title: '올해의 덕질',
-        sub: '보고싶다... 너 때문에 맨날 여기와...★',
+        sub: '나 왜 이 순간이 영원할 거 같지... 영원할건가보다...★',
         questions: [
           { key: 'q1', label: 'Q1. 올해 내가 가장 사랑한 오빠(언니/최애)', placeholder: '예: 내 삶의 원동력 최애 이름' },
-          { key: 'q2', label: 'Q2. 내가 보고 다녀온 것들 (공연/필모/경기/도서 etc)', placeholder: '예: 단독 콘서트 양일 올콘, 팝업스토어 3회차' },
+          { key: 'q2', label: 'Q2. 내가 보고 다녀온 것들 (공연/필모/경기/도서 etc)', placeholder: '예: 단독 콘서트 양일 올콘, 팝업스토어 투어' },
           { key: 'q3', label: 'Q3. 가장 좋았던 스케줄 TOP 1', placeholder: '예: 앵콜 콘서트 막콘 엔딩 멘트' },
           { key: 'q4', label: 'Q4. 내 최애 올해 최고의 순간 TOP 3', placeholder: '예: 1) ... 2) ... 3) ...' }
         ]
@@ -405,8 +405,8 @@
         title: '올해의 스포츠',
         sub: '올해는 달랐? 나?... (저희 팀은 아니요)',
         questions: [
-          { key: 'q1', label: 'Q1. 올해의 직관 횟수', placeholder: '예: 잠실 직관 7회 (승률 57%)' },
-          { key: 'q2', label: 'Q2. 가장 기억에 남는 경기 TOP 3', placeholder: '예: 9회말 역전 끝내기 안타 터진 날' },
+          { key: 'q1', label: 'Q1. 올해의 직관 횟수', placeholder: '예: 직관 7회 (승률 57%)' },
+          { key: 'q2', label: 'Q2. 가장 기억에 남는 경기 TOP 3', placeholder: '예: 9회말 역전 끝내기 터진 날' },
           { key: 'q3', label: 'Q3. 올해 우리 팀 총평 (분노주의)', placeholder: '예: 내년엔 제발 가을야구 가자...' }
         ]
       },
@@ -416,18 +416,18 @@
         title: '올해의 여행',
         sub: '나 오늘 떠날 거야 나를 찾지 말아줘 🚌',
         questions: [
-          { key: 'q1', label: 'Q1. 올해 내가 다녀온 여행지', placeholder: '예: 부산, 강릉, 도쿄, 제주도' },
-          { key: 'q2', label: 'Q2. 가장 좋았던 곳 TOP 1', placeholder: '예: 노을 질 때 걸었던 광안리 해변' }
+          { key: 'q1', label: 'Q1. 올해 내가 다녀온 여행지', placeholder: '예: 강릉, 제주도, 도쿄' },
+          { key: 'q2', label: 'Q2. 가장 좋았던 곳 TOP 1', placeholder: '예: 노을 질 때 걸었던 바닷가 산책로' }
         ]
       },
       {
         id: 'sec6',
         num: '06',
         title: '올해의 영화',
-        sub: '올해도 재미있는 영화 참 많았쥐...🎬',
+        sub: '올해도 재미있는 영화 참 많았다...🎬',
         questions: [
           { key: 'q1', label: 'Q1. 올해 내가 본 영화 모음', placeholder: '예: 총 14편 관람' },
-          { key: 'q2', label: 'Q2. 가장 좋았던 영화 TOP 1', placeholder: '예: 인사이드 아웃 2 / 서브스턴스' },
+          { key: 'q2', label: 'Q2. 가장 좋았던 영화 TOP 1', placeholder: '예: 인사이드 아웃 2' },
           { key: 'q3', label: 'Q3. 기억에 남는 대사 TOP 3', placeholder: '예: "모든 감정은 다 필요한 거야"' }
         ]
       },
@@ -448,7 +448,7 @@
         sub: '다시 돌아온 한 해의 마무리',
         questions: [
           { key: 'q1', label: 'Q1. 올해를 한 문장으로 요약한다면?', placeholder: '예: 치열하게 흔들렸지만 결국 내 자리로 착지한 해' },
-          { key: 'q2', label: 'Q2. 올해 마지막 곡 (나의 2026을 상징할 만한 노래)', placeholder: '예: 데이식스 - 한 페이지가 될 수 있게' }
+          { key: 'q2', label: 'Q2. 올해 마지막 곡 (나의 2026을 상징할 만한 노래)', placeholder: '예: 데이식스 - Happy' }
         ]
       }
     ];
@@ -525,7 +525,7 @@
       if (stepNum > 0) {
         const nickVal = document.getElementById('input-nickname').value.trim();
         if (nickVal) state.nickname = nickVal;
-        if (!state.nickname) state.nickname = '나의';
+        if (!state.nickname) state.nickname = '익명의 갓생러';
         state.group = document.getElementById('input-group').value.trim();
       }
 
@@ -1095,7 +1095,7 @@
       if (!text) return;
 
       const authorInput = document.getElementById('commenter-name').value.trim();
-      const author = authorInput || '익명친구';
+      const author = authorInput || '지나가던친구';
       const now = new Date();
       const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 
@@ -1128,7 +1128,6 @@
       const maxScore = Math.max(...scores);
       const minScore = Math.min(...scores);
 
-      // Monthly Cards HTML
       const monthsHtml = state.months.map((m, idx) => {
         const isPeak = m.score === maxScore;
         const isLow = m.score === minScore && maxScore !== minScore;
@@ -1166,7 +1165,6 @@
         `;
       }).join('');
 
-      // Active Sections HTML
       const sectionsHtml = activeSections.map(sec => {
         const secState = state.sections[sec.id];
         const qListHtml = sec.questions.map(q => {
@@ -1435,7 +1433,6 @@
     }
 
     function copyShareLink() {
-      // 텍스트 데이터(닉네임, 월별 점수/메모, 섹션 답변, 댓글)를 URL 해시에 담아 공유 링크 생성
       const sharePayload = {
         nickname: state.nickname,
         group: state.group,
@@ -1519,25 +1516,25 @@
     }
 
     function loadDemoData() {
-      state.nickname = '민송';
-      state.group = '2026 연말결산 크루';
+      state.nickname = '갓생호소인';
+      state.group = '2026 생존신고방';
       document.getElementById('input-nickname').value = state.nickname;
       document.getElementById('input-group').value = state.group;
       setTheme('pink');
 
       const sampleMonths = [
-        { score: 6, memo: '새해 다짐 세우고 루틴 잡기 시작!' },
-        { score: 8, memo: '성수 팝업 프로젝트 대박나서 뿌듯했던 달' },
-        { score: 5, memo: '환절기 체력 이슈로 잠시 숨 고르기' },
-        { score: 7, memo: '봄바람 맞으며 한강 러닝 & 피크닉' },
-        { score: 9, memo: '10주년 캠페인 역대급 성과 달성 🎉' },
-        { score: 8, memo: '새로운 팀으로 합류! 설레는 출발' },
-        { score: 4, memo: '무더위 + 야근 콤보로 텐션 바닥 찍음' },
-        { score: 7, memo: '생일 주간 & 여름 휴가로 에너지 충전' },
-        { score: 10, memo: '올해 최고의 하이라이트! 직관도 이기고 일도 술술' },
-        { score: 8, memo: '가을 캠페인 런칭 완료 후 여유 만끽' },
-        { score: 7, memo: '독립 준비하면서 인테리어 구경 다니기' },
-        { score: 9, memo: '친구들과 2026 RECAP 공유하며 훈훈한 마무리' }
+        { score: 6, memo: '새해 첫날 해돋이 보겠다고 5시에 일어남' },
+        { score: 8, memo: '연초 계획 작심삼일 3번 반복해서 9일 달성' },
+        { score: 5, memo: '환절기 알레르기랑 사투 벌이던 달' },
+        { score: 7, memo: '벚꽃 엔딩 300번 들으면서 한강 피크닉' },
+        { score: 9, memo: '황금연휴 풀충전 + 럭키비키 마인드 장착 🍀' },
+        { score: 8, memo: '미루던 버킷리스트 하나 드디어 도장 깸!' },
+        { score: 4, memo: '장마 + 습도 99%에 기력 방전됨' },
+        { score: 7, memo: '여름 휴가 다녀와서 다시 인간으로 복귀' },
+        { score: 10, memo: '올해 최고의 하이라이트! 운수 대통했던 주간' },
+        { score: 8, memo: '가을 날씨 만끽하며 맛집 도장깨기 투어' },
+        { score: 7, memo: '이불 밖은 위험해 모드 본격 가동' },
+        { score: 9, memo: '친구들이랑 2026 RECAP 공유하며 훈훈한 마무리' }
       ];
 
       sampleMonths.forEach((sm, idx) => {
@@ -1548,63 +1545,63 @@
       });
 
       state.months[4].photo = {
-        dataUrl: makeSampleSvgDataUrl('#D9F950', '🏆', 'MAY · CAMPAIGN HIT'),
+        dataUrl: makeSampleSvgDataUrl('#D9F950', '🍀', 'MAY · LUCKY VICKY'),
         x: 50, y: 50, scale: 100, fit: 'cover',
-        caption: '팀원들이랑 밤새 준비한 캠페인 터진 날!'
+        caption: '날씨도 텐션도 완벽했던 5월의 어느 날'
       };
-      state.months[4].comments.push({ author: '수지', text: '이때 진짜 레전드였지 고생 많았어!!', time: '21:14' });
+      state.months[4].comments.push({ author: '침대지박령', text: '이때 사진 진짜 잘 나왔네 ㅋㅋㅋ', time: '21:14' });
 
       state.months[8].photo = {
-        dataUrl: makeSampleSvgDataUrl('#FFE3EE', '⚾', 'SEPT · 9TH INNING WIN'),
+        dataUrl: makeSampleSvgDataUrl('#FFE3EE', '🔥', 'SEPT · LEGEND WEEK'),
         x: 50, y: 50, scale: 100, fit: 'cover',
-        caption: '잠실 직관 9회말 역전승 직캠 찍은 날'
+        caption: '도파민 풀충전했던 레전드 주간 기록'
       };
-      state.months[8].comments.push({ author: '선영', text: '승요 등극 축하해 ㅋㅋㅋ', time: '22:03' });
+      state.months[8].comments.push({ author: '월급루팡단', text: '올해의 주인공 등극 축하해 👏', time: '22:03' });
 
       state.sections.sec1.skipped = false;
       state.sections.sec1.answers = {
-        q1: '새로운 팀 이동 & 대형 시즌 캠페인 완주',
-        q2: 'AI 자동화 워크플로우와 인터랙티브 웹 페이지까지 직접 기획·구현!',
+        q1: '미루던 목표 끝까지 완주 & 갓생 루틴 만들기',
+        q2: '중간에 포기하고 싶던 고비 넘기고 결국 결과물 완성!',
         q3: '완벽하지 않아도 일단 시작하면 결국 내 것이 된다는 것'
       };
       state.sections.sec1.photos = [{
-        dataUrl: makeSampleSvgDataUrl('#E0F2FE', '💻', '2026 WORK LOG'),
+        dataUrl: makeSampleSvgDataUrl('#E0F2FE', '🏆', '2026 LEVEL UP'),
         x: 50, y: 50, scale: 100, fit: 'cover',
-        caption: '런칭 직전 최종 점검하던 새벽'
+        caption: '드디어 해냈다고 외치던 순간'
       }];
-      state.sections.sec1.comments = [{ author: '지혜', text: '올해 진짜 일당백 그 자체였음 👏', time: '23:10' }];
+      state.sections.sec1.comments = [{ author: '치즈냥이', text: '올해 진짜 고생 많았음 인정 👏', time: '23:10' }];
 
       state.sections.sec2.skipped = false;
       state.sections.sec2.answers = {
         q1: '우주소녀 - 이루리 (매년 1월 1일 국룰)',
         q2: '데이식스 - 한 페이지가 될 수 있게',
-        q3: '1) 데이식스 Fourever / 2) 한로로 이상비행 / 3) 에스파 Armageddon'
+        q3: '1) 원필 Unpiltered / 2) 투어스 TO US / 3) 스트레이키즈 Thi&That'
       };
 
       state.sections.sec3.skipped = false;
       state.sections.sec3.answers = {
         q1: '올해도 변함없는 나의 본진 최애',
-        q2: '단독 콘서트 막콘, 생일카페 투어, VR 콘서트 관람',
+        q2: '단독 콘서트 막콘, 생일카페 투어, 팝업스토어 관람',
         q3: '앙콘 앵콜 무대에서 슬로건 이벤트 성공했을 때',
         q4: '1) 컴백 첫 음방 엔딩요정 2) 월드투어 파이널 3) 자컨 레전드 에피소드'
       };
 
       state.sections.sec4.skipped = false;
       state.sections.sec4.answers = {
-        q1: '잠실 직관 6회 (승요 4회 / 패요 2회)',
-        q2: '9월 3루 레드석에서 본 9회말 끝내기 역전 경기',
-        q3: '혈압 오르는 날도 많았지만 결국 야구 없는 겨울은 심심해...'
+        q1: '직관 6회 (승요 4회 / 패요 2회)',
+        q2: '9회말 끝내기 역전승 터지던 날',
+        q3: '혈압 오르는 날도 많았지만 결국 시즌 끝나니 심심해...'
       };
 
       state.sections.sec5.skipped = false;
       state.sections.sec5.answers = {
-        q1: '부산, 강릉, 대구',
-        q2: '오랜만에 내려가서 바다 보며 푹 쉬었던 부산 여행'
+        q1: '강릉, 제주도, 도쿄',
+        q2: '노을 지는 바닷가 앞에서 물멍 때리던 순간'
       };
       state.sections.sec5.photos = [{
-        dataUrl: makeSampleSvgDataUrl('#FEF08A', '🌊', 'BUSAN OCEAN VIEW'),
+        dataUrl: makeSampleSvgDataUrl('#FEF08A', '🌊', 'OCEAN SUNSET'),
         x: 50, y: 50, scale: 100, fit: 'cover',
-        caption: '광안대교 야경 보면서 물멍 때리기'
+        caption: '아무 생각 없이 파도 소리만 들었던 힐링 타임'
       }];
 
       state.sections.sec6.skipped = true;
