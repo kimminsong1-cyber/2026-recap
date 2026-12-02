@@ -1623,13 +1623,15 @@
       showToast('예시 데이터로 2026 RECAP을 채웠어요! 스토리 뷰도 눌러보세요.');
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
-        .replace(/'/g, ''');
+function escapeHtml(str) {
+      const map = {
+        38: '&' + 'amp;',
+        60: '&' + 'lt;',
+        62: '&' + 'gt;',
+        34: '&' + 'quot;',
+        39: '&' + '#039;'
+      };
+      return String(str).replace(/[&<>"']/g, m => map[m.charCodeAt(0)]);
     }
 
     // Init
