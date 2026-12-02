@@ -14,7 +14,7 @@
       --ink: #161616;
       --accent: #FF4D8D;
       --accent-soft: #FFE3EE;
-      --accent-secondary: #D9F950;
+      --accent-secondary: #FFB8D2;
     }
     body {
       font-family: 'Noto Sans KR', sans-serif;
@@ -77,6 +77,14 @@
       border: 2px solid #161616;
       cursor: pointer;
       box-shadow: 2px 2px 0px #161616;
+    }
+    input[type="number"].no-spinner::-webkit-inner-spin-button,
+    input[type="number"].no-spinner::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"].no-spinner {
+      -moz-appearance: textfield;
     }
     .no-scrollbar::-webkit-scrollbar {
       display: none;
@@ -218,25 +226,32 @@
       </div>
     </section>
 
-    <!-- STEP 2: 8 SECTIONS Q&A -->
-    <section id="step-2" class="hidden space-y-5">
-      <div class="neo-box p-5 sm:p-6 rounded-2xl">
-        <div class="flex items-center justify-between mb-2">
-          <span class="font-mono-kitsch text-xs font-bold px-2 py-0.5 bg-[#D9F950] border border-[#161616] rounded">STEP 02 / 02</span>
-          <span id="active-sections-count" class="text-xs font-bold text-neutral-600">8개 챕터 활성화됨</span>
+    <!-- STEP 2: 8 SECTIONS Q&A (ONE SECTION AT A TIME) -->
+    <section id="step-2" class="hidden space-y-4">
+      <!-- Top Progress & Chapter Stepper Header -->
+      <div class="neo-box p-4 sm:p-5 rounded-2xl bg-white space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="font-mono-kitsch text-xs font-bold px-2 py-0.5 bg-[#D9F950] border border-[#161616] rounded">STEP 02 / 02 · CHAPTER BY CHAPTER</span>
+          <span id="active-sections-count" class="text-xs font-bold text-neutral-600">8개 챕터 포함됨</span>
         </div>
-        <h2 class="text-2xl font-black mb-1">2026 챕터별 연말결산 ✍️</h2>
-        <p class="text-xs sm:text-sm text-neutral-600">
-          해당 없는 챕터는 우측 상단 <b>건너뛰기</b>를 누르면 결과지와 스토리에서 자동으로 제외됩니다. 각 챕터마다 <b>대표사진 최대 3장 + 사진별 한 줄 메모</b>를 넣을 수 있어요!
-        </p>
+
+        <!-- Quick Chapter Pills (01 ~ 08) -->
+        <div id="section-pills-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1"></div>
       </div>
 
-      <div id="sections-editor-list" class="space-y-5"></div>
+      <!-- Active Single Section Card Container -->
+      <div id="sections-editor-list"></div>
 
-      <div class="neo-box p-4 rounded-2xl flex justify-between gap-3 sticky bottom-4 z-20 bg-[#F7F5EE]">
-        <button onclick="goStep(1)" class="neo-btn px-4 py-3 rounded-xl bg-white font-bold text-sm">← 월별 곡선</button>
-        <button onclick="goStep(3)" class="neo-btn flex-1 py-3 px-5 rounded-xl bg-[#FF4D8D] text-white font-black text-base">
-          🎉 2026 RECAP 완성하기
+      <!-- Bottom Chapter & Completion Navigation -->
+      <div class="neo-box p-3.5 sm:p-4 rounded-2xl flex items-center justify-between gap-2.5 sticky bottom-4 z-20 bg-[#F7F5EE]">
+        <button type="button" onclick="prevSectionStep()" id="btn-prev-sec"
+          class="neo-btn px-3.5 py-3 rounded-xl bg-white font-black text-xs sm:text-sm whitespace-nowrap">
+          ◀ 이전 챕터
+        </button>
+
+        <button type="button" onclick="nextSectionStep()" id="btn-next-sec"
+          class="neo-btn flex-1 py-3 px-4 rounded-xl bg-[#161616] text-[#D9F950] font-black text-sm sm:text-base">
+          다음 챕터 ▶
         </button>
       </div>
     </section>
@@ -368,6 +383,7 @@
       {
         id: 'sec1',
         num: '01',
+        shortTitle: '큰 이슈',
         title: '올해의 가장 큰 이슈',
         sub: '힘들지않아거친정글속에뛰어든건나니까...암오케...',
         questions: [
@@ -379,6 +395,7 @@
       {
         id: 'sec2',
         num: '02',
+        shortTitle: '노래',
         title: '올해의 노래',
         sub: 'MUSIC IS MY LIFE... 🎵',
         questions: [
@@ -390,6 +407,7 @@
       {
         id: 'sec3',
         num: '03',
+        shortTitle: '덕질',
         title: '올해의 덕질',
         sub: '나 왜 이 순간이 영원할 거 같지... 영원할건가보다...★',
         questions: [
@@ -402,10 +420,11 @@
       {
         id: 'sec4',
         num: '04',
+        shortTitle: '스포츠',
         title: '올해의 스포츠',
         sub: '올해는 달랐? 나?... (저희 팀은 아니요)',
         questions: [
-          { key: 'q1', label: 'Q1. 올해의 직관 횟수', placeholder: '예: 직관 7회 (승률 57%)' },
+          { key: 'q1', type: 'counter', unit: '회', label: 'Q1. 올해의 직관 횟수', placeholder: '예: 승요 4회 / 패요 2회 (한 줄 메모 선택)' },
           { key: 'q2', label: 'Q2. 가장 기억에 남는 경기 TOP 3', placeholder: '예: 9회말 역전 끝내기 터진 날' },
           { key: 'q3', label: 'Q3. 올해 우리 팀 총평 (분노주의)', placeholder: '예: 내년엔 제발 가을야구 가자...' }
         ]
@@ -413,6 +432,7 @@
       {
         id: 'sec5',
         num: '05',
+        shortTitle: '여행',
         title: '올해의 여행',
         sub: '나 오늘 떠날 거야 나를 찾지 말아줘 🚌',
         questions: [
@@ -423,6 +443,7 @@
       {
         id: 'sec6',
         num: '06',
+        shortTitle: '영화',
         title: '올해의 영화',
         sub: '올해도 재미있는 영화 참 많았다...🎬',
         questions: [
@@ -434,6 +455,7 @@
       {
         id: 'sec7',
         num: '07',
+        shortTitle: '독서',
         title: '올해의 독서',
         sub: '아 나도 책 읽어야 하는데... 다짐만 오천번째 📚',
         questions: [
@@ -444,6 +466,7 @@
       {
         id: 'sec8',
         num: '08',
+        shortTitle: '최종 요약',
         title: '올해 최종 요약',
         sub: '다시 돌아온 한 해의 마무리',
         questions: [
@@ -453,7 +476,7 @@
       }
     ];
 
-const THEMES = {
+    const THEMES = {
       pink: { accent: '#FF4D8D', soft: '#FFE3EE', secondary: '#FFB8D2', label: 'BUBBLEGUM PINK' },
       lime: { accent: '#65A30D', soft: '#ECFCCB', secondary: '#D9F950', label: 'LIME POP' },
       blue: { accent: '#0284C7', soft: '#E0F2FE', secondary: '#BAE6FD', label: 'SODA BLUE' }
@@ -470,6 +493,7 @@ const THEMES = {
 
     let state = {
       step: 0,
+      currentSectionIdx: 0,
       resultMode: 'feed',
       storyIndex: 0,
       nickname: '',
@@ -490,6 +514,7 @@ const THEMES = {
       state.sections[sec.id] = {
         skipped: false,
         answers: {},
+        counts: {},
         photos: [],
         comments: []
       };
@@ -774,100 +799,230 @@ const THEMES = {
       renderMonthsEditor();
     }
 
+    /* STEP 2: SINGLE SECTION STEPPER & COUNTER HELPERS */
+    function jumpToSection(idx) {
+      state.currentSectionIdx = idx;
+      renderSectionsEditor();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function prevSectionStep() {
+      if (state.currentSectionIdx > 0) {
+        state.currentSectionIdx--;
+        renderSectionsEditor();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        goStep(1);
+      }
+    }
+
+    function nextSectionStep() {
+      if (state.currentSectionIdx < SECTIONS_SCHEMA.length - 1) {
+        state.currentSectionIdx++;
+        renderSectionsEditor();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        goStep(3);
+      }
+    }
+
+    function syncCounterAnswer(secId, qKey, unit) {
+      const secState = state.sections[secId];
+      const count = secState.counts[qKey] ?? 0;
+      const memo = (secState.answers[`${qKey}_memo`] || '').trim();
+      secState.answers[qKey] = memo ? `${count}${unit} (${memo})` : `${count}${unit}`;
+    }
+
+    function changeQuestionCount(secId, qKey, unit, delta) {
+      const secState = state.sections[secId];
+      const current = Number(secState.counts[qKey] ?? 0);
+      const next = Math.max(0, current + delta);
+      secState.counts[qKey] = next;
+      syncCounterAnswer(secId, qKey, unit);
+      renderSectionsEditor();
+    }
+
+    function setQuestionCount(secId, qKey, unit, val) {
+      const secState = state.sections[secId];
+      const num = Math.max(0, parseInt(val, 10) || 0);
+      secState.counts[qKey] = num;
+      syncCounterAnswer(secId, qKey, unit);
+    }
+
+    function setQuestionCounterMemo(secId, qKey, unit, memoVal) {
+      const secState = state.sections[secId];
+      secState.answers[`${qKey}_memo`] = memoVal;
+      syncCounterAnswer(secId, qKey, unit);
+    }
+
     function renderSectionsEditor() {
       const activeCount = SECTIONS_SCHEMA.filter(s => !state.sections[s.id].skipped).length;
       document.getElementById('active-sections-count').textContent = `${activeCount} / ${SECTIONS_SCHEMA.length}개 챕터 포함됨`;
 
+      // Render top pills bar
+      const pillsBar = document.getElementById('section-pills-bar');
+      pillsBar.innerHTML = SECTIONS_SCHEMA.map((s, idx) => {
+        const isCurrent = idx === state.currentSectionIdx;
+        const isSkipped = state.sections[s.id].skipped;
+        let pillClass = 'px-2.5 py-1.5 rounded-lg border-2 border-[#161616] text-xs font-black whitespace-nowrap transition-all ';
+        if (isCurrent) {
+          pillClass += 'bg-[#161616] text-[#D9F950] shadow-[2px_2px_0px_#FF4D8D]';
+        } else if (isSkipped) {
+          pillClass += 'bg-neutral-200 text-neutral-400 line-through border-neutral-400';
+        } else {
+          pillClass += 'bg-[#FAF8F2] text-[#161616] hover:bg-[#D9F950]/50';
+        }
+        return `<button type="button" onclick="jumpToSection(${idx})" class="${pillClass}">${s.num}.${s.shortTitle}</button>`;
+      }).join('');
+
+      // Update bottom navigation buttons
+      const prevBtn = document.getElementById('btn-prev-sec');
+      const nextBtn = document.getElementById('btn-next-sec');
+      if (state.currentSectionIdx === 0) {
+        prevBtn.textContent = '← 월별 곡선';
+      } else {
+        prevBtn.textContent = `◀ 이전 (${SECTIONS_SCHEMA[state.currentSectionIdx - 1].num})`;
+      }
+
+      if (state.currentSectionIdx === SECTIONS_SCHEMA.length - 1) {
+        nextBtn.textContent = '🎉 2026 RECAP 완성하기';
+        nextBtn.className = 'neo-btn flex-1 py-3 px-4 rounded-xl bg-[#FF4D8D] text-white font-black text-sm sm:text-base';
+      } else {
+        const nextSec = SECTIONS_SCHEMA[state.currentSectionIdx + 1];
+        nextBtn.textContent = `다음: ${nextSec.num} ${nextSec.shortTitle} ▶`;
+        nextBtn.className = 'neo-btn flex-1 py-3 px-4 rounded-xl bg-[#161616] text-[#D9F950] font-black text-sm sm:text-base';
+      }
+
+      // Render active single section card
+      const sec = SECTIONS_SCHEMA[state.currentSectionIdx];
+      const secState = state.sections[sec.id];
       const container = document.getElementById('sections-editor-list');
-      container.innerHTML = SECTIONS_SCHEMA.map(sec => {
-        const secState = state.sections[sec.id];
-        if (secState.skipped) {
-          return `
-            <div class="neo-box-sm p-4 rounded-2xl bg-neutral-200/80 flex items-center justify-between gap-3 opacity-80">
-              <div class="flex items-center gap-2.5">
-                <span class="font-mono-kitsch text-xs font-black px-2 py-0.5 bg-neutral-500 text-white rounded">CH.${sec.num}</span>
-                <span class="font-black text-sm line-through text-neutral-600">${sec.title}</span>
-                <span class="text-[11px] font-bold text-neutral-500">(결과에서 제외됨)</span>
-              </div>
+
+      if (secState.skipped) {
+        container.innerHTML = `
+          <div class="neo-box p-6 sm:p-8 rounded-2xl bg-neutral-100 text-center space-y-4">
+            <span class="font-mono-kitsch text-xs font-black px-2.5 py-1 bg-neutral-500 text-white rounded">CHAPTER ${sec.num} · SKIPPED</span>
+            <h3 class="text-2xl font-black line-through text-neutral-500">${sec.title}</h3>
+            <p class="text-xs sm:text-sm font-bold text-neutral-600">
+              이 챕터는 <b>건너뛰기</b> 상태입니다. 최종 결과지와 스토리 뷰에서 노출되지 않습니다.
+            </p>
+            <div class="pt-2 flex flex-wrap justify-center gap-2.5">
               <button type="button" onclick="toggleSkipSection('${sec.id}')"
-                class="neo-btn px-3 py-1.5 rounded-lg bg-white text-xs font-black">
-                + 다시 포함하기
+                class="neo-btn px-4 py-2.5 rounded-xl bg-white text-xs font-black">
+                + 다시 포함해서 작성하기
               </button>
+              <button type="button" onclick="nextSectionStep()"
+                class="neo-btn px-4 py-2.5 rounded-xl bg-[#161616] text-[#D9F950] text-xs font-black">
+                이대로 다음 챕터로 넘어가기 ▶
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const photosHtml = secState.photos.map((p, pIdx) => `
+        <div class="p-2.5 rounded-xl bg-[#FAF8F2] border-2 border-[#161616] space-y-2">
+          <div class="relative aspect-[4/3] w-full rounded-lg border border-[#161616] overflow-hidden bg-[#161616]">
+            <img src="${p.dataUrl}" style="${getPhotoStyle(p)}" class="w-full h-full" />
+            <div class="absolute top-1.5 right-1.5 flex gap-1">
+              <button type="button" onclick="openCropModal({ type: 'section', secId: '${sec.id}', photoIdx: ${pIdx} })"
+                class="px-2 py-0.5 rounded bg-white/95 border border-[#161616] text-[10px] font-black shadow">
+                ✂️ 영역 조정
+              </button>
+              <button type="button" onclick="removeSectionPhoto('${sec.id}', ${pIdx})"
+                class="px-1.5 py-0.5 rounded bg-[#FF4D8D] text-white border border-[#161616] text-[10px] font-black">
+                ✕
+              </button>
+            </div>
+          </div>
+          <input type="text" value="${escapeHtml(p.caption || '')}"
+            oninput="state.sections['${sec.id}'].photos[${pIdx}].caption = this.value"
+            placeholder="이 사진 한 줄 메모..."
+            class="w-full px-2 py-1 text-[11px] font-bold bg-white border border-[#161616] rounded focus:outline-none" />
+        </div>
+      `).join('');
+
+      const questionsHtml = sec.questions.map(q => {
+        if (q.type === 'counter') {
+          const countVal = secState.counts[q.key] ?? 0;
+          const memoVal = secState.answers[`${q.key}_memo`] || '';
+          return `
+            <div>
+              <label class="block text-xs font-black mb-1.5">${q.label}</label>
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <div class="flex items-center gap-2 bg-[#FAF8F2] p-2 rounded-xl border-2 border-[#161616] shrink-0">
+                  <button type="button" onclick="changeQuestionCount('${sec.id}', '${q.key}', '${q.unit}', -1)"
+                    class="neo-btn w-9 h-9 rounded-lg bg-white font-black text-base flex items-center justify-center hover:bg-[#FFE3EE]">-</button>
+                  <div class="flex items-center gap-1 px-1">
+                    <input type="number" min="0" value="${countVal}"
+                      oninput="setQuestionCount('${sec.id}', '${q.key}', '${q.unit}', this.value)"
+                      class="no-spinner w-14 text-center font-mono-kitsch font-black text-base bg-white border-2 border-[#161616] rounded-lg py-1 focus:outline-none focus:ring-2 focus:ring-[#FF4D8D]" />
+                    <span class="text-xs font-black">${q.unit}</span>
+                  </div>
+                  <button type="button" onclick="changeQuestionCount('${sec.id}', '${q.key}', '${q.unit}', 1)"
+                    class="neo-btn w-9 h-9 rounded-lg bg-[#D9F950] font-black text-base flex items-center justify-center">+</button>
+                </div>
+                <input type="text" value="${escapeHtml(memoVal)}"
+                  oninput="setQuestionCounterMemo('${sec.id}', '${q.key}', '${q.unit}', this.value)"
+                  placeholder="${q.placeholder}"
+                  class="flex-1 px-3 py-2 text-xs sm:text-sm font-medium bg-[#FAF8F2] border-2 border-[#161616] rounded-xl focus:outline-none focus:bg-white" />
+              </div>
             </div>
           `;
         }
 
-        const photosHtml = secState.photos.map((p, pIdx) => `
-          <div class="p-2.5 rounded-xl bg-[#FAF8F2] border-2 border-[#161616] space-y-2">
-            <div class="relative aspect-[4/3] w-full rounded-lg border border-[#161616] overflow-hidden bg-[#161616]">
-              <img src="${p.dataUrl}" style="${getPhotoStyle(p)}" class="w-full h-full" />
-              <div class="absolute top-1.5 right-1.5 flex gap-1">
-                <button type="button" onclick="openCropModal({ type: 'section', secId: '${sec.id}', photoIdx: ${pIdx} })"
-                  class="px-2 py-0.5 rounded bg-white/95 border border-[#161616] text-[10px] font-black shadow">
-                  ✂️ 영역 조정
-                </button>
-                <button type="button" onclick="removeSectionPhoto('${sec.id}', ${pIdx})"
-                  class="px-1.5 py-0.5 rounded bg-[#FF4D8D] text-white border border-[#161616] text-[10px] font-black">
-                  ✕
-                </button>
-              </div>
-            </div>
-            <input type="text" value="${escapeHtml(p.caption || '')}"
-              oninput="state.sections['${sec.id}'].photos[${pIdx}].caption = this.value"
-              placeholder="이 사진 한 줄 메모..."
-              class="w-full px-2 py-1 text-[11px] font-bold bg-white border border-[#161616] rounded focus:outline-none" />
-          </div>
-        `).join('');
-
         return `
-          <div class="neo-box p-5 rounded-2xl bg-white space-y-4">
-            <div class="flex items-start justify-between gap-2 border-b-2 border-dashed border-neutral-300 pb-3">
-              <div>
-                <div class="flex items-center gap-2 mb-1">
-                  <span class="font-mono-kitsch text-xs font-black px-2 py-0.5 bg-[#161616] text-[#D9F950] rounded">CH.${sec.num}</span>
-                  <h3 class="text-lg font-black">${sec.title}</h3>
-                </div>
-                <p class="text-xs font-bold text-neutral-500 bg-[#FAF8F2] inline-block px-2 py-0.5 rounded border border-neutral-300">${sec.sub}</p>
-              </div>
-              <button type="button" onclick="toggleSkipSection('${sec.id}')"
-                class="px-2.5 py-1 rounded-lg border-2 border-[#161616] bg-[#FAF8F2] hover:bg-[#FFE3EE] text-xs font-black shrink-0">
-                건너뛰기 ✕
-              </button>
-            </div>
-
-            <div class="space-y-3">
-              ${sec.questions.map(q => `
-                <div>
-                  <label class="block text-xs font-black mb-1">${q.label}</label>
-                  <textarea rows="2"
-                    oninput="state.sections['${sec.id}'].answers['${q.key}'] = this.value"
-                    placeholder="${q.placeholder}"
-                    class="w-full px-3 py-2 text-xs sm:text-sm font-medium bg-[#FAF8F2] border-2 border-[#161616] rounded-xl focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#FF4D8D]">${escapeHtml(secState.answers[q.key] || '')}</textarea>
-                </div>
-              `).join('')}
-            </div>
-
-            <!-- Section Photos (Max 3) -->
-            <div class="pt-2 border-t-2 border-neutral-100 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-black">📸 챕터 대표사진 (${secState.photos.length}/3장)</span>
-                ${secState.photos.length < 3 ? `
-                  <label class="neo-btn cursor-pointer px-3 py-1.5 rounded-lg bg-[#D9F950] text-xs font-black">
-                    + 사진 추가하기
-                    <input type="file" accept="image/*" multiple class="hidden" onchange="handleSectionPhotoUpload('${sec.id}', event)" />
-                  </label>
-                ` : '<span class="text-[11px] font-bold text-neutral-400">최대 3장 등록 완료</span>'}
-              </div>
-
-              ${secState.photos.length > 0 ? `
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  ${photosHtml}
-                </div>
-              ` : ''}
-            </div>
+          <div>
+            <label class="block text-xs font-black mb-1">${q.label}</label>
+            <textarea rows="2"
+              oninput="state.sections['${sec.id}'].answers['${q.key}'] = this.value"
+              placeholder="${q.placeholder}"
+              class="w-full px-3 py-2 text-xs sm:text-sm font-medium bg-[#FAF8F2] border-2 border-[#161616] rounded-xl focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#FF4D8D]">${escapeHtml(secState.answers[q.key] || '')}</textarea>
           </div>
         `;
       }).join('');
+
+      container.innerHTML = `
+        <div class="neo-box p-5 sm:p-6 rounded-2xl bg-white space-y-4">
+          <div class="flex items-start justify-between gap-2 border-b-2 border-dashed border-neutral-300 pb-3.5">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="font-mono-kitsch text-xs font-black px-2 py-0.5 bg-[#161616] text-[#D9F950] rounded">CH.${sec.num} / 08</span>
+                <h3 class="text-xl font-black">${sec.title}</h3>
+              </div>
+              <p class="text-xs font-bold text-neutral-500 bg-[#FAF8F2] inline-block px-2 py-0.5 rounded border border-neutral-300">${sec.sub}</p>
+            </div>
+            <button type="button" onclick="toggleSkipSection('${sec.id}')"
+              class="px-2.5 py-1.5 rounded-lg border-2 border-[#161616] bg-[#FAF8F2] hover:bg-[#FFE3EE] text-xs font-black shrink-0">
+              이 챕터 건너뛰기 ✕
+            </button>
+          </div>
+
+          <div class="space-y-3.5">
+            ${questionsHtml}
+          </div>
+
+          <!-- Section Photos (Max 3) -->
+          <div class="pt-3 border-t-2 border-neutral-100 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black">📸 챕터 대표사진 (${secState.photos.length}/3장)</span>
+              ${secState.photos.length < 3 ? `
+                <label class="neo-btn cursor-pointer px-3 py-1.5 rounded-lg bg-[#D9F950] text-xs font-black">
+                  + 사진 추가하기
+                  <input type="file" accept="image/*" multiple class="hidden" onchange="handleSectionPhotoUpload('${sec.id}', event)" />
+                </label>
+              ` : '<span class="text-[11px] font-bold text-neutral-400">최대 3장 등록 완료</span>'}
+            </div>
+
+            ${secState.photos.length > 0 ? `
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                ${photosHtml}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
     }
 
     function toggleSkipSection(secId) {
@@ -1447,6 +1602,7 @@ const THEMES = {
           Object.entries(state.sections).map(([k, v]) => [k, {
             skipped: v.skipped,
             answers: v.answers,
+            counts: v.counts,
             comments: v.comments
           }])
         ),
@@ -1489,6 +1645,7 @@ const THEMES = {
               if (state.sections[k]) {
                 state.sections[k].skipped = Boolean(sv.skipped);
                 state.sections[k].answers = sv.answers || {};
+                state.sections[k].counts = sv.counts || {};
                 state.sections[k].comments = sv.comments || [];
               }
             });
@@ -1587,8 +1744,10 @@ const THEMES = {
       };
 
       state.sections.sec4.skipped = false;
+      state.sections.sec4.counts = { q1: 6 };
       state.sections.sec4.answers = {
-        q1: '직관 6회 (승요 4회 / 패요 2회)',
+        q1: '6회 (승요 4회 / 패요 2회)',
+        q1_memo: '승요 4회 / 패요 2회',
         q2: '9회말 끝내기 역전승 터지던 날',
         q3: '혈압 오르는 날도 많았지만 결국 시즌 끝나니 심심해...'
       };
@@ -1623,7 +1782,7 @@ const THEMES = {
       showToast('예시 데이터로 2026 RECAP을 채웠어요! 스토리 뷰도 눌러보세요.');
     }
 
-function escapeHtml(str) {
+    function escapeHtml(str) {
       const map = {
         38: '&' + 'amp;',
         60: '&' + 'lt;',
