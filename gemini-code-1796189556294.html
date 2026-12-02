@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 RECAP — 올해의 연말결산 아카이브</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-paper: #F7F5EE;
+      --ink: #161616;
+      --accent: #FF4D8D;
+      --accent-soft: #FFE3EE;
+      --accent-secondary: #D9F950;
+    }
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: var(--bg-paper);
+      color: var(--ink);
+      background-image:
+        linear-gradient(to right, rgba(22, 22, 22, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(22, 22, 22, 0.045) 1px, transparent 1px);
+      background-size: 22px 22px;
+      overflow-x: hidden;
+    }
+    .font-mono-kitsch {
+      font-family: 'IBM Plex Mono', 'Noto Sans KR', monospace;
+    }
+    .neo-box {
+      background: #FFFFFF;
+      border: 2px solid #161616;
+      box-shadow: 4px 4px 0px #161616;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .neo-box-sm {
+      background: #FFFFFF;
+      border: 2px solid #161616;
+      box-shadow: 2.5px 2.5px 0px #161616;
+    }
+    .neo-btn {
+      border: 2px solid #161616;
+      box-shadow: 3px 3px 0px #161616;
+      transition: all 0.1s ease;
+    }
+    .neo-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #161616;
+    }
+    .highlight-marker {
+      background: linear-gradient(180deg, transparent 52%, var(--accent-secondary) 52%);
+      padding: 0 3px;
+    }
+    .highlight-pink {
+      background: linear-gradient(180deg, transparent 55%, var(--accent-soft) 55%);
+      padding: 0 3px;
+    }
+    input[type="range"].kitsch-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      background: #EAE6DA;
+      border: 2px solid #161616;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].kitsch-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #161616;
+      cursor: pointer;
+      box-shadow: 2px 2px 0px #161616;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .tape-strip {
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.5deg);
+      width: 68px;
+      height: 18px;
+      background: rgba(217, 249, 80, 0.78);
+      border: 1.5px solid rgba(22, 22, 22, 0.45);
+      z-index: 5;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 bg-[#F7F5EE]/95 backdrop-blur border-b-2 border-[#161616]">
+    <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="goStep(0)">
+        <span class="px-2 py-0.5 text-xs font-black bg-[#161616] text-[#D9F950] font-mono-kitsch tracking-wider">VOL.26</span>
+        <h1 class="font-black text-base sm:text-lg tracking-tight">2026 RECAP</h1>
+      </div>
+
+      <div class="flex items-center gap-1.5 text-xs font-bold">
+        <button onclick="goStep(0)" id="nav-0" class="px-2.5 py-1 rounded border-2 border-[#161616] bg-white">시작</button>
+        <button onclick="goStep(1)" id="nav-1" class="px-2.5 py-1 rounded border-2 border-[#161616] bg-white">1.곡선</button>
+        <button onclick="goStep(2)" id="nav-2" class="px-2.5 py-1 rounded border-2 border-[#161616] bg-white">2.문답</button>
+        <button onclick="goStep(3)" id="nav-3" class="px-2.5 py-1 rounded border-2 border-[#161616] bg-white">3.결과</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-2xl mx-auto px-4 pt-6">
+
+    <!-- STEP 0: LANDING & SETUP -->
+    <section id="step-0" class="space-y-6">
+      <div class="neo-box p-6 sm:p-8 rounded-2xl relative overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <span class="font-mono-kitsch text-xs font-bold px-2.5 py-1 bg-[#D9F950] border-2 border-[#161616] rounded-full">
+            ✦ YEAR-END ARCHIVE EDITION
+          </span>
+          <span class="font-mono-kitsch text-xs text-neutral-500">ISSUE NO. 2026-12</span>
+        </div>
+
+        <h2 class="text-3xl sm:text-4xl font-black leading-tight tracking-tight mb-3">
+          나의 2026년을<br />
+          <span class="highlight-marker">한 권의 아카이브</span>로!
+        </h2>
+        <p class="text-sm sm:text-base text-neutral-700 leading-relaxed mb-6">
+          1월부터 12월까지 10점 만점 감정 곡선과 사진·한줄메모, 그리고 8개 테마별 질문으로 나만의 <b>2026 RECAP</b>을 만들어 보세요. 완성 후 친구들과 스토리처럼 넘겨보며 월별·섹션별 댓글도 남길 수 있어요.
+        </p>
+
+        <div class="space-y-4 bg-[#FAF8F2] p-4 sm:p-5 rounded-xl border-2 border-[#161616]">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-black mb-1.5">내 닉네임 *</label>
+              <input type="text" id="input-nickname" placeholder="예: 민송, 명곤이" maxlength="14"
+                class="w-full px-3.5 py-2.5 text-sm font-bold bg-white border-2 border-[#161616] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FF4D8D]" />
+            </div>
+            <div>
+              <label class="block text-xs font-black mb-1.5">모임 / 그룹 태그 (선택)</label>
+              <input type="text" id="input-group" placeholder="예: 2026 망년회 멤버들" maxlength="20"
+                class="w-full px-3.5 py-2.5 text-sm font-bold bg-white border-2 border-[#161616] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FF4D8D]" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-black mb-1.5">RECAP 포인트 컬러</label>
+            <div class="grid grid-cols-3 gap-2.5">
+              <button type="button" onclick="setTheme('pink')" id="theme-pink"
+                class="neo-btn py-2 px-3 rounded-lg bg-[#FFE3EE] text-xs font-black flex items-center justify-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-[#FF4D8D] border border-[#161616]"></span> 버블검 핑크
+              </button>
+              <button type="button" onclick="setTheme('lime')" id="theme-lime"
+                class="neo-btn py-2 px-3 rounded-lg bg-[#F1FCD4] text-xs font-black flex items-center justify-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-[#A3E635] border border-[#161616]"></span> 라임 옐로우
+              </button>
+              <button type="button" onclick="setTheme('blue')" id="theme-blue"
+                class="neo-btn py-2 px-3 rounded-lg bg-[#E0F2FE] text-xs font-black flex items-center justify-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-[#38BDF8] border border-[#161616]"></span> 소다 블루
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-col sm:flex-row gap-3">
+          <button onclick="startRecap()"
+            class="neo-btn flex-1 py-3.5 px-5 rounded-xl bg-[#161616] text-[#D9F950] font-black text-base hover:opacity-95">
+            내 2026 RECAP 만들기 →
+          </button>
+          <button onclick="loadDemoData()"
+            class="neo-btn py-3.5 px-4 rounded-xl bg-white text-[#161616] font-bold text-sm hover:bg-neutral-50">
+            ✨ 예시 결과지 & 스토리 구경하기
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 1: 10-POINT MONTHLY CURVE -->
+    <section id="step-1" class="hidden space-y-6">
+      <div class="neo-box p-5 sm:p-6 rounded-2xl">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-mono-kitsch text-xs font-bold px-2 py-0.5 bg-[#D9F950] border border-[#161616] rounded">STEP 01 / 02</span>
+          <span class="text-xs font-bold text-neutral-500">10점 만점 감정·텐션 곡선</span>
+        </div>
+        <h2 class="text-2xl font-black mb-1">2026 월별 텐션 곡선 그리기 📈</h2>
+        <p class="text-xs sm:text-sm text-neutral-600 mb-4">
+          1월~12월 점수를 조절하고, 그달의 <b>한 줄 메모</b>와 <b>대표사진 1장</b>을 남겨주세요. 사진을 올린 뒤 보여질 프레임 영역도 직접 조정할 수 있어요!
+        </p>
+
+        <!-- Live SVG Chart Preview -->
+        <div class="bg-[#FAF8F2] border-2 border-[#161616] rounded-xl p-3 sm:p-4 mb-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold mb-2">
+            <span id="peak-badge" class="px-2 py-0.5 rounded bg-[#D9F950] border border-[#161616]">👑 최고점: -</span>
+            <span id="low-badge" class="px-2 py-0.5 rounded bg-[#FFE3EE] border border-[#161616]">💦 최저점: -</span>
+          </div>
+          <div class="w-full overflow-x-auto">
+            <svg id="curve-svg-editor" viewBox="0 0 620 210" class="w-full min-w-[460px] h-auto select-none"></svg>
+          </div>
+        </div>
+
+        <!-- 12 Months Editor List -->
+        <div id="months-editor-list" class="space-y-3"></div>
+
+        <div class="mt-6 flex justify-between gap-3">
+          <button onclick="goStep(0)" class="neo-btn px-4 py-3 rounded-xl bg-white font-bold text-sm">← 이전</button>
+          <button onclick="goStep(2)" class="neo-btn flex-1 py-3 px-5 rounded-xl bg-[#161616] text-[#D9F950] font-black text-base">
+            다음: 섹션별 문답 작성하기 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2: 8 SECTIONS Q&A -->
+    <section id="step-2" class="hidden space-y-5">
+      <div class="neo-box p-5 sm:p-6 rounded-2xl">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-mono-kitsch text-xs font-bold px-2 py-0.5 bg-[#D9F950] border border-[#161616] rounded">STEP 02 / 02</span>
+          <span id="active-sections-count" class="text-xs font-bold text-neutral-600">8개 챕터 활성화됨</span>
+        </div>
+        <h2 class="text-2xl font-black mb-1">2026 챕터별 연말결산 ✍️</h2>
+        <p class="text-xs sm:text-sm text-neutral-600">
+          해당 없는 챕터는 우측 상단 <b>건너뛰기</b>를 누르면 결과지와 스토리에서 자동으로 제외됩니다. 각 챕터마다 <b>대표사진 최대 3장 + 사진별 한 줄 메모</b>를 넣을 수 있어요!
+        </p>
+      </div>
+
+      <div id="sections-editor-list" class="space-y-5"></div>
+
+      <div class="neo-box p-4 rounded-2xl flex justify-between gap-3 sticky bottom-4 z-20 bg-[#F7F5EE]">
+        <button onclick="goStep(1)" class="neo-btn px-4 py-3 rounded-xl bg-white font-bold text-sm">← 월별 곡선</button>
+        <button onclick="goStep(3)" class="neo-btn flex-1 py-3 px-5 rounded-xl bg-[#FF4D8D] text-white font-black text-base">
+          🎉 2026 RECAP 완성하기
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 3: FINAL 2026 RECAP RESULT -->
+    <section id="step-3" class="hidden space-y-5">
+      <!-- Action & Mode Bar -->
+      <div class="neo-box p-3.5 rounded-2xl flex flex-wrap items-center justify-between gap-2 bg-white">
+        <div class="flex items-center gap-1.5">
+          <button onclick="setResultMode('feed')" id="btn-mode-feed"
+            class="neo-btn px-3 py-1.5 rounded-lg text-xs font-black bg-[#161616] text-[#D9F950]">
+            📰 전체 피드 보기
+          </button>
+          <button onclick="setResultMode('story')" id="btn-mode-story"
+            class="neo-btn px-3 py-1.5 rounded-lg text-xs font-black bg-white text-[#161616]">
+            📱 스토리 뷰 (넘겨보기)
+          </button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="copyShareLink()" class="neo-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#D9F950]">
+            🔗 공유 링크 복사
+          </button>
+          <button onclick="goStep(2)" class="neo-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white">
+            ✏️ 수정
+          </button>
+        </div>
+      </div>
+
+      <!-- Friend Commenter Identity Bar -->
+      <div class="neo-box-sm p-3.5 rounded-xl bg-[#FAF8F2] flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs font-black">
+          <span>💬 댓글 작성자 이름:</span>
+          <input type="text" id="commenter-name" placeholder="친구 닉네임 입력" maxlength="12"
+            class="px-2.5 py-1 text-xs font-bold bg-white border-2 border-[#161616] rounded-lg w-32 focus:outline-none focus:ring-2 focus:ring-[#FF4D8D]" />
+        </div>
+        <span class="text-[11px] text-neutral-600 font-medium">각 월과 챕터 아래에서 바로 댓글을 남길 수 있어요!</span>
+      </div>
+
+      <!-- FEED MODE CONTAINER -->
+      <div id="result-feed-container" class="space-y-6"></div>
+
+      <!-- STORY MODE CONTAINER -->
+      <div id="result-story-container" class="hidden"></div>
+    </section>
+
+  </main>
+
+  <!-- IMAGE CROP / FRAME ADJUSTMENT MODAL -->
+  <div id="crop-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="neo-box bg-[#F7F5EE] w-full max-w-md rounded-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="font-mono-kitsch text-[11px] font-bold px-2 py-0.5 bg-[#D9F950] border border-[#161616] rounded">FRAME ADJUST</span>
+          <h3 class="text-lg font-black mt-1">사진 보여질 영역 & 한 줄 메모</h3>
+        </div>
+        <button onclick="closeCropModal()" class="w-8 h-8 rounded-lg border-2 border-[#161616] bg-white font-black text-sm">✕</button>
+      </div>
+
+      <!-- Display Mode Toggle -->
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="crop-mode-cover" onclick="setCropFit('cover')"
+          class="neo-btn py-2 px-3 rounded-lg text-xs font-black bg-[#161616] text-[#D9F950]">
+          ✂️ 프레임 맞춤 (위치/확대)
+        </button>
+        <button type="button" id="crop-mode-contain" onclick="setCropFit('contain')"
+          class="neo-btn py-2 px-3 rounded-lg text-xs font-black bg-white text-[#161616]">
+          🖼️ 안 잘리게 원본 전체
+        </button>
+      </div>
+
+      <!-- Interactive Preview Frame -->
+      <div class="space-y-1.5">
+        <div id="crop-preview-box"
+          class="relative w-full aspect-[4/3] bg-[#161616] border-2 border-[#161616] rounded-xl overflow-hidden cursor-grab active:cursor-grabbing select-none">
+          <img id="crop-preview-img" src="" alt="미리보기" class="w-full h-full pointer-events-none select-none" />
+          <div class="absolute bottom-2 right-2 bg-black/75 text-white text-[10px] font-bold px-2 py-0.5 rounded">
+            드래그하거나 아래 슬라이더로 위치 조정
+          </div>
+        </div>
+      </div>
+
+      <!-- Sliders for Cover Mode -->
+      <div id="crop-sliders-area" class="space-y-2.5 bg-white p-3 rounded-xl border-2 border-[#161616]">
+        <div>
+          <div class="flex justify-between text-[11px] font-bold mb-1">
+            <span>좌우 위치 (X)</span>
+            <span id="crop-x-val">50%</span>
+          </div>
+          <input type="range" id="crop-x" min="0" max="100" value="50" oninput="updateCropPreview()" class="kitsch-slider" />
+        </div>
+        <div>
+          <div class="flex justify-between text-[11px] font-bold mb-1">
+            <span>상하 위치 (Y)</span>
+            <span id="crop-y-val">50%</span>
+          </div>
+          <input type="range" id="crop-y" min="0" max="100" value="50" oninput="updateCropPreview()" class="kitsch-slider" />
+        </div>
+        <div>
+          <div class="flex justify-between text-[11px] font-bold mb-1">
+            <span>확대 배율</span>
+            <span id="crop-scale-val">1.0x</span>
+          </div>
+          <input type="range" id="crop-scale" min="100" max="220" value="100" oninput="updateCropPreview()" class="kitsch-slider" />
+        </div>
+      </div>
+
+      <!-- Photo Caption Input inside Modal -->
+      <div>
+        <label class="block text-xs font-black mb-1">이 사진의 한 줄 메모 (캡션)</label>
+        <input type="text" id="crop-caption-input" placeholder="예: 이날 진짜 역대급 텐션이었음 ㅋㅋ" maxlength="40"
+          class="w-full px-3 py-2 text-xs font-bold bg-white border-2 border-[#161616] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FF4D8D]" />
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button onclick="resetCropValues()" class="neo-btn px-3 py-2.5 rounded-xl bg-white text-xs font-bold">초기화</button>
+        <button onclick="saveCropModal()" class="neo-btn flex-1 py-2.5 rounded-xl bg-[#FF4D8D] text-white text-sm font-black">
+          적용하기 ✓
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-[#161616] text-[#D9F950] border-2 border-[#D9F950] text-xs font-black shadow-lg">
+  </div>
+
+  <script>
+    const SECTIONS_SCHEMA = [
+      {
+        id: 'sec1',
+        num: '01',
+        title: '올해의 가장 큰 이슈',
+        sub: '수능이면 수능, 시험이면 시험, 취업이면 취업...',
+        questions: [
+          { key: 'q1', label: 'Q1. 올해 제일 중요했던 일 하나', placeholder: '예: 새로운 팀으로 직무 전환 성공!' },
+          { key: 'q2', label: 'Q2. 무엇을 성취했는지?', placeholder: '예: 첫 대형 캠페인 런칭부터 목표 매출 달성까지 완주' },
+          { key: 'q3', label: 'Q3. 이루면서 가장 많이 느낀 점은?', placeholder: '예: 일단 부딪혀보면 어떻게든 길이 열린다는 자신감' }
+        ]
+      },
+      {
+        id: 'sec2',
+        num: '02',
+        title: '올해의 노래',
+        sub: 'MUSIC IS MY LIFE... 🎵',
+        questions: [
+          { key: 'q1', label: 'Q1. 올해 새해 첫 곡은?', placeholder: '예: 우주소녀 - 이루리' },
+          { key: 'q2', label: 'Q2. 가장 많이 들은 노래 TOP 1', placeholder: '예: 한로로 - 입춘' },
+          { key: 'q3', label: 'Q3. 좋았던 앨범 3선', placeholder: '예: 1) ... 2) ... 3) ...' }
+        ]
+      },
+      {
+        id: 'sec3',
+        num: '03',
+        title: '올해의 덕질',
+        sub: '보고싶다... 너 때문에 맨날 여기와...★',
+        questions: [
+          { key: 'q1', label: 'Q1. 올해 내가 가장 사랑한 오빠(언니/최애)', placeholder: '예: 내 삶의 원동력 최애 이름' },
+          { key: 'q2', label: 'Q2. 내가 보고 다녀온 것들 (공연/필모/경기/도서 etc)', placeholder: '예: 단독 콘서트 양일 올콘, 팝업스토어 3회차' },
+          { key: 'q3', label: 'Q3. 가장 좋았던 스케줄 TOP 1', placeholder: '예: 앵콜 콘서트 막콘 엔딩 멘트' },
+          { key: 'q4', label: 'Q4. 내 최애 올해 최고의 순간 TOP 3', placeholder: '예: 1) ... 2) ... 3) ...' }
+        ]
+      },
+      {
+        id: 'sec4',
+        num: '04',
+        title: '올해의 스포츠',
+        sub: '올해는 달랐? 나?... (저희 팀은 아니요)',
+        questions: [
+          { key: 'q1', label: 'Q1. 올해의 직관 횟수', placeholder: '예: 잠실 직관 7회 (승률 57%)' },
+          { key: 'q2', label: 'Q2. 가장 기억에 남는 경기 TOP 3', placeholder: '예: 9회말 역전 끝내기 안타 터진 날' },
+          { key: 'q3', label: 'Q3. 올해 우리 팀 총평 (분노주의)', placeholder: '예: 내년엔 제발 가을야구 가자...' }
+        ]
+      },
+      {
+        id: 'sec5',
+        num: '05',
+        title: '올해의 여행',
+        sub: '나 오늘 떠날 거야 나를 찾지 말아줘 🚌',
+        questions: [
+          { key: 'q1', label: 'Q1. 올해 내가 다녀온 여행지', placeholder: '예: 부산, 강릉, 도쿄, 제주도' },
+          { key: 'q2', label: 'Q2. 가장 좋았던 곳 TOP 1', placeholder: '예: 노을 질 때 걸었던 광안리 해변' }
+        ]
+      },
+      {
+        id: 'sec6',
+        num: '06',
+        title: '올해의 영화',
+        sub: '올해도 재미있는 영화 참 많았쥐...🎬',
+        questions: [
+          { key: 'q1', label: 'Q1. 올해 내가 본 영화 모음', placeholder: '예: 총 14편 관람' },
+          { key: 'q2', label: 'Q2. 가장 좋았던 영화 TOP 1', placeholder: '예: 인사이드 아웃 2 / 서브스턴스' },
+          { key: 'q3', label: 'Q3. 기억에 남는 대사 TOP 3', placeholder: '예: "모든 감정은 다 필요한 거야"' }
+        ]
+      },
+      {
+        id: 'sec7',
+        num: '07',
+        title: '올해의 독서',
+        sub: '아 나도 책 읽어야 하는데... 다짐만 오천번째 📚',
+        questions: [
+          { key: 'q1', label: 'Q1. 올해 내가 읽은 책 리스트', placeholder: '예: 모순, 일의 격, 올해는 5권 완독!' },
+          { key: 'q2', label: 'Q2. 가장 마음에 들었던 구절 TOP 1', placeholder: '예: "인생은 탐구하면서 살아가는 것이 아니라..."' }
+        ]
+      },
+      {
+        id: 'sec8',
+        num: '08',
+        title: '올해 최종 요약',
+        sub: '다시 돌아온 한 해의 마무리',
+        questions: [
+          { key: 'q1', label: 'Q1. 올해를 한 문장으로 요약한다면?', placeholder: '예: 치열하게 흔들렸지만 결국 내 자리로 착지한 해' },
+          { key: 'q2', label: 'Q2. 올해 마지막 곡 (나의 2026을 상징할 만한 노래)', placeholder: '예: 데이식스 - 한 페이지가 될 수 있게' }
+        ]
+      }
+    ];
+
+    const THEMES = {
+      pink: { accent: '#FF4D8D', soft: '#FFE3EE', secondary: '#D9F950', label: 'BUBBLEGUM PINK' },
+      lime: { accent: '#65A30D', soft: '#ECFCCB', secondary: '#FDE047', label: 'LIME POP' },
+      blue: { accent: '#0284C7', soft: '#E0F2FE', secondary: '#D9F950', label: 'SODA BLUE' }
+    };
+
+    const STAMP_OPTIONS = [
+      '🔥 갓생 인정',
+      '💖 최애와 함께',
+      '😭 눈물 닦아줘',
+      '🎉 올해의 주인공',
+      '📚 내년엔 독서왕',
+      '✈️ 역마살 합격'
+    ];
+
+    let state = {
+      step: 0,
+      resultMode: 'feed',
+      storyIndex: 0,
+      nickname: '',
+      group: '',
+      theme: 'pink',
+      months: Array.from({ length: 12 }, (_, i) => ({
+        month: i + 1,
+        score: 6,
+        memo: '',
+        photo: null,
+        comments: []
+      })),
+      sections: {},
+      stamps: {}
+    };
+
+    SECTIONS_SCHEMA.forEach(sec => {
+      state.sections[sec.id] = {
+        skipped: false,
+        answers: {},
+        photos: [],
+        comments: []
+      };
+    });
+
+    let activeCropTarget = null;
+    let tempCrop = { x: 50, y: 50, scale: 100, fit: 'cover', caption: '' };
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    function setTheme(themeKey) {
+      state.theme = themeKey;
+      const t = THEMES[themeKey];
+      document.documentElement.style.setProperty('--accent', t.accent);
+      document.documentElement.style.setProperty('--accent-soft', t.soft);
+      document.documentElement.style.setProperty('--accent-secondary', t.secondary);
+
+      ['pink', 'lime', 'blue'].forEach(k => {
+        const btn = document.getElementById(`theme-${k}`);
+        if (btn) {
+          btn.style.outline = k === themeKey ? '3px solid #161616' : 'none';
+        }
+      });
+    }
+
+    function goStep(stepNum) {
+      if (stepNum > 0) {
+        const nickVal = document.getElementById('input-nickname').value.trim();
+        if (nickVal) state.nickname = nickVal;
+        if (!state.nickname) state.nickname = '나의';
+        state.group = document.getElementById('input-group').value.trim();
+      }
+
+      state.step = stepNum;
+      [0, 1, 2, 3].forEach(i => {
+        document.getElementById(`step-${i}`).classList.toggle('hidden', i !== stepNum);
+        const nav = document.getElementById(`nav-${i}`);
+        if (i === stepNum) {
+          nav.classList.add('bg-[#161616]', 'text-[#D9F950]');
+          nav.classList.remove('bg-white');
+        } else {
+          nav.classList.remove('bg-[#161616]', 'text-[#D9F950]');
+          nav.classList.add('bg-white');
+        }
+      });
+
+      if (stepNum === 1) {
+        renderCurveEditor();
+        renderMonthsEditor();
+      } else if (stepNum === 2) {
+        renderSectionsEditor();
+      } else if (stepNum === 3) {
+        renderFinalResult();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startRecap() {
+      const nick = document.getElementById('input-nickname').value.trim();
+      if (!nick) {
+        showToast('닉네임을 먼저 입력해 주세요!');
+        document.getElementById('input-nickname').focus();
+        return;
+      }
+      state.nickname = nick;
+      state.group = document.getElementById('input-group').value.trim();
+      goStep(1);
+    }
+
+    function getPhotoStyle(photo) {
+      if (!photo) return '';
+      if (photo.fit === 'contain') {
+        return 'object-fit: contain; background: #161616;';
+      }
+      const scaleVal = (photo.scale || 100) / 100;
+      return `object-fit: cover; object-position: ${photo.x ?? 50}% ${photo.y ?? 50}%; transform: scale(${scaleVal}); transform-origin: ${photo.x ?? 50}% ${photo.y ?? 50}%;`;
+    }
+
+    function renderCurveSVG(svgId, interactive = false) {
+      const svg = document.getElementById(svgId);
+      if (!svg) return;
+
+      const W = 620, H = 210;
+      const padL = 36, padR = 24, padT = 28, padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const scores = state.months.map(m => m.score);
+      const maxScore = Math.max(...scores);
+      const minScore = Math.min(...scores);
+
+      const peakMonths = state.months.filter(m => m.score === maxScore).map(m => `${m.month}월`);
+      const lowMonths = state.months.filter(m => m.score === minScore).map(m => `${m.month}월`);
+
+      const pb = document.getElementById('peak-badge');
+      const lb = document.getElementById('low-badge');
+      if (pb) pb.textContent = `👑 최고점 (${maxScore}점): ${peakMonths.join(', ')}`;
+      if (lb) lb.textContent = `💦 최저점 (${minScore}점): ${lowMonths.join(', ')}`;
+
+      let gridHtml = '';
+      [10, 8, 6, 4, 2, 1].forEach(val => {
+        const y = padT + plotH - ((val - 1) / 9) * plotH;
+        gridHtml += `
+          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#161616" stroke-opacity="0.12" stroke-dasharray="3 3" />
+          <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10" font-weight="700" fill="#666" font-family="IBM Plex Mono">${val}</text>
+        `;
+      });
+
+      const points = state.months.map((m, idx) => {
+        const x = padL + (idx / 11) * plotW;
+        const y = padT + plotH - ((m.score - 1) / 9) * plotH;
+        return { x, y, m };
+      });
+
+      const polylinePts = points.map(p => `${p.x},${p.y}`).join(' ');
+      const areaPts = `${points[0].x},${padT + plotH} ${polylinePts} ${points[points.length - 1].x},${padT + plotH}`;
+
+      const accentColor = THEMES[state.theme].accent;
+      const secColor = THEMES[state.theme].secondary;
+
+      let dotsHtml = '';
+      points.forEach(p => {
+        const isPeak = p.m.score === maxScore;
+        const isLow = p.m.score === minScore && maxScore !== minScore;
+        const fill = isPeak ? secColor : (isLow ? '#FFFFFF' : accentColor);
+        const r = isPeak || isLow ? 7 : 5.5;
+
+        dotsHtml += `
+          <g>
+            <text x="${p.x}" y="${H - 10}" text-anchor="middle" font-size="11" font-weight="800" fill="#161616">${p.m.month}월</text>
+            <circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${fill}" stroke="#161616" stroke-width="2" />
+            <text x="${p.x}" y="${p.y - 11}" text-anchor="middle" font-size="10" font-weight="900" fill="#161616" font-family="IBM Plex Mono">
+              ${isPeak ? '👑' : ''}${p.m.score}
+            </text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="curveGrad-${svgId}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${accentColor}" stop-opacity="0.28" />
+            <stop offset="100%" stop-color="${accentColor}" stop-opacity="0.02" />
+          </linearGradient>
+        </defs>
+        ${gridHtml}
+        <polygon points="${areaPts}" fill="url(#curveGrad-${svgId})" />
+        <polyline fill="none" stroke="#161616" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${polylinePts}" />
+        ${dotsHtml}
+      `;
+    }
+
+    function renderCurveEditor() {
+      renderCurveSVG('curve-svg-editor', true);
+    }
+
+    function renderMonthsEditor() {
+      const container = document.getElementById('months-editor-list');
+      container.innerHTML = state.months.map((m, idx) => {
+        const hasPhoto = Boolean(m.photo);
+        return `
+          <div class="neo-box-sm p-3.5 sm:p-4 rounded-xl bg-white space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-mono-kitsch font-black text-sm px-2.5 py-0.5 rounded bg-[#161616] text-[#D9F950]">${String(m.month).padStart(2, '0')}월</span>
+                <span class="text-xs font-black px-2 py-0.5 rounded bg-[#FAF8F2] border border-[#161616]" id="month-score-label-${idx}">
+                  텐션 ${m.score} / 10점
+                </span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="changeMonthScore(${idx}, -1)" class="w-7 h-7 rounded border-2 border-[#161616] bg-[#FAF8F2] font-black text-sm">-</button>
+                <button type="button" onclick="changeMonthScore(${idx}, 1)" class="w-7 h-7 rounded border-2 border-[#161616] bg-[#FAF8F2] font-black text-sm">+</button>
+              </div>
+            </div>
+
+            <input type="range" min="1" max="10" value="${m.score}"
+              oninput="setMonthScore(${idx}, this.value)"
+              class="kitsch-slider" />
+
+            <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+              <input type="text" value="${escapeHtml(m.memo)}"
+                oninput="state.months[${idx}].memo = this.value"
+                placeholder="${m.month}월의 핵심 키워드나 한 줄 메모"
+                class="flex-1 px-3 py-2 text-xs font-bold bg-[#FAF8F2] border-2 border-[#161616] rounded-lg focus:outline-none focus:bg-white" />
+
+              <div class="flex items-center gap-2">
+                <label class="neo-btn cursor-pointer px-3 py-2 rounded-lg bg-[#D9F950] text-xs font-black whitespace-nowrap">
+                  📷 ${hasPhoto ? '사진 변경' : '대표사진 1장'}
+                  <input type="file" accept="image/*" class="hidden" onchange="handleMonthPhotoUpload(${idx}, event)" />
+                </label>
+                ${hasPhoto ? `
+                  <button type="button" onclick="openCropModal({ type: 'month', monthIdx: ${idx} })"
+                    class="neo-btn px-2.5 py-2 rounded-lg bg-white text-xs font-black whitespace-nowrap">
+                    ✂️ 영역/메모
+                  </button>
+                  <button type="button" onclick="removeMonthPhoto(${idx})"
+                    class="px-2 py-2 rounded-lg border-2 border-[#161616] bg-[#FFE3EE] text-xs font-black">✕</button>
+                ` : ''}
+              </div>
+            </div>
+
+            ${hasPhoto ? `
+              <div class="flex items-center gap-3 p-2 rounded-lg bg-[#FAF8F2] border border-[#161616]">
+                <div class="w-16 h-12 rounded border border-[#161616] overflow-hidden shrink-0 bg-[#161616]">
+                  <img src="${m.photo.dataUrl}" style="${getPhotoStyle(m.photo)}" class="w-full h-full" />
+                </div>
+                <div class="flex-1 min-w-0">
+                  <input type="text" value="${escapeHtml(m.photo.caption || '')}"
+                    oninput="state.months[${idx}].photo.caption = this.value"
+                    placeholder="사진에 대한 한 줄 메모를 남겨보세요"
+                    class="w-full px-2.5 py-1 text-xs font-medium bg-white border border-[#161616] rounded" />
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setMonthScore(idx, val) {
+      state.months[idx].score = Number(val);
+      const lbl = document.getElementById(`month-score-label-${idx}`);
+      if (lbl) lbl.textContent = `텐션 ${val} / 10점`;
+      renderCurveEditor();
+    }
+
+    function changeMonthScore(idx, delta) {
+      const next = Math.min(10, Math.max(1, state.months[idx].score + delta));
+      state.months[idx].score = next;
+      renderMonthsEditor();
+      renderCurveEditor();
+    }
+
+    function compressImage(file, callback) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const maxDim = 900;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', 0.82));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleMonthPhotoUpload(idx, event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      compressImage(file, (dataUrl) => {
+        state.months[idx].photo = {
+          dataUrl,
+          x: 50,
+          y: 50,
+          scale: 100,
+          fit: 'cover',
+          caption: state.months[idx].photo?.caption || ''
+        };
+        renderMonthsEditor();
+        openCropModal({ type: 'month', monthIdx: idx });
+      });
+    }
+
+    function removeMonthPhoto(idx) {
+      state.months[idx].photo = null;
+      renderMonthsEditor();
+    }
+
+    function renderSectionsEditor() {
+      const activeCount = SECTIONS_SCHEMA.filter(s => !state.sections[s.id].skipped).length;
+      document.getElementById('active-sections-count').textContent = `${activeCount} / ${SECTIONS_SCHEMA.length}개 챕터 포함됨`;
+
+      const container = document.getElementById('sections-editor-list');
+      container.innerHTML = SECTIONS_SCHEMA.map(sec => {
+        const secState = state.sections[sec.id];
+        if (secState.skipped) {
+          return `
+            <div class="neo-box-sm p-4 rounded-2xl bg-neutral-200/80 flex items-center justify-between gap-3 opacity-80">
+              <div class="flex items-center gap-2.5">
+                <span class="font-mono-kitsch text-xs font-black px-2 py-0.5 bg-neutral-500 text-white rounded">CH.${sec.num}</span>
+                <span class="font-black text-sm line-through text-neutral-600">${sec.title}</span>
+                <span class="text-[11px] font-bold text-neutral-500">(결과에서 제외됨)</span>
+              </div>
+              <button type="button" onclick="toggleSkipSection('${sec.id}')"
+                class="neo-btn px-3 py-1.5 rounded-lg bg-white text-xs font-black">
+                + 다시 포함하기
+              </button>
+            </div>
+          `;
+        }
+
+        const photosHtml = secState.photos.map((p, pIdx) => `
+          <div class="p-2.5 rounded-xl bg-[#FAF8F2] border-2 border-[#161616] space-y-2">
+            <div class="relative aspect-[4/3] w-full rounded-lg border border-[#161616] overflow-hidden bg-[#161616]">
+              <img src="${p.dataUrl}" style="${getPhotoStyle(p)}" class="w-full h-full" />
+              <div class="absolute top-1.5 right-1.5 flex gap-1">
+                <button type="button" onclick="openCropModal({ type: 'section', secId: '${sec.id}', photoIdx: ${pIdx} })"
+                  class="px-2 py-0.5 rounded bg-white/95 border border-[#161616] text-[10px] font-black shadow">
+                  ✂️ 영역 조정
+                </button>
+                <button type="button" onclick="removeSectionPhoto('${sec.id}', ${pIdx})"
+                  class="px-1.5 py-0.5 rounded bg-[#FF4D8D] text-white border border-[#161616] text-[10px] font-black">
+                  ✕
+                </button>
+              </div>
+            </div>
+            <input type="text" value="${escapeHtml(p.caption || '')}"
+              oninput="state.sections['${sec.id}'].photos[${pIdx}].caption = this.value"
+              placeholder="이 사진 한 줄 메모..."
+              class="w-full px-2 py-1 text-[11px] font-bold bg-white border border-[#161616] rounded focus:outline-none" />
+          </div>
+        `).join('');
+
+        return `
+          <div class="neo-box p-5 rounded-2xl bg-white space-y-4">
+            <div class="flex items-start justify-between gap-2 border-b-2 border-dashed border-neutral-300 pb-3">
+              <div>
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="font-mono-kitsch text-xs font-black px-2 py-0.5 bg-[#161616] text-[#D9F950] rounded">CH.${sec.num}</span>
+                  <h3 class="text-lg font-black">${sec.title}</h3>
+                </div>
+                <p class="text-xs font-bold text-neutral-500 bg-[#FAF8F2] inline-block px-2 py-0.5 rounded border border-neutral-300">${sec.sub}</p>
+              </div>
+              <button type="button" onclick="toggleSkipSection('${sec.id}')"
+                class="px-2.5 py-1 rounded-lg border-2 border-[#161616] bg-[#FAF8F2] hover:bg-[#FFE3EE] text-xs font-black shrink-0">
+                건너뛰기 ✕
+              </button>
+            </div>
+
+            <div class="space-y-3">
+              ${sec.questions.map(q => `
+                <div>
+                  <label class="block text-xs font-black mb-1">${q.label}</label>
+                  <textarea rows="2"
+                    oninput="state.sections['${sec.id}'].answers['${q.key}'] = this.value"
+                    placeholder="${q.placeholder}"
+                    class="w-full px-3 py-2 text-xs sm:text-sm font-medium bg-[#FAF8F2] border-2 border-[#161616] rounded-xl focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#FF4D8D]">${escapeHtml(secState.answers[q.key] || '')}</textarea>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Section Photos (Max 3) -->
+            <div class="pt-2 border-t-2 border-neutral-100 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black">📸 챕터 대표사진 (${secState.photos.length}/3장)</span>
+                ${secState.photos.length < 3 ? `
+                  <label class="neo-btn cursor-pointer px-3 py-1.5 rounded-lg bg-[#D9F950] text-xs font-black">
+                    + 사진 추가하기
+                    <input type="file" accept="image/*" multiple class="hidden" onchange="handleSectionPhotoUpload('${sec.id}', event)" />
+                  </label>
+                ` : '<span class="text-[11px] font-bold text-neutral-400">최대 3장 등록 완료</span>'}
+              </div>
+
+              ${secState.photos.length > 0 ? `
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  ${photosHtml}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleSkipSection(secId) {
+      state.sections[secId].skipped = !state.sections[secId].skipped;
+      renderSectionsEditor();
+    }
+
+    function handleSectionPhotoUpload(secId, event) {
+      const files = Array.from(event.target.files);
+      const secState = state.sections[secId];
+      const remain = 3 - secState.photos.length;
+      if (remain <= 0) return;
+
+      const selected = files.slice(0, remain);
+      let loaded = 0;
+      selected.forEach(file => {
+        compressImage(file, (dataUrl) => {
+          secState.photos.push({
+            dataUrl,
+            x: 50,
+            y: 50,
+            scale: 100,
+            fit: 'cover',
+            caption: ''
+          });
+          loaded++;
+          if (loaded === selected.length) {
+            renderSectionsEditor();
+            if (selected.length === 1) {
+              openCropModal({ type: 'section', secId, photoIdx: secState.photos.length - 1 });
+            }
+          }
+        });
+      });
+    }
+
+    function removeSectionPhoto(secId, photoIdx) {
+      state.sections[secId].photos.splice(photoIdx, 1);
+      renderSectionsEditor();
+    }
+
+    /* CROP / FRAME MODAL LOGIC */
+    function getTargetPhotoObj(target) {
+      if (!target) return null;
+      if (target.type === 'month') return state.months[target.monthIdx].photo;
+      if (target.type === 'section') return state.sections[target.secId].photos[target.photoIdx];
+      return null;
+    }
+
+    function openCropModal(target) {
+      const photo = getTargetPhotoObj(target);
+      if (!photo) return;
+      activeCropTarget = target;
+      tempCrop = {
+        x: photo.x ?? 50,
+        y: photo.y ?? 50,
+        scale: photo.scale ?? 100,
+        fit: photo.fit || 'cover',
+        caption: photo.caption || ''
+      };
+
+      document.getElementById('crop-preview-img').src = photo.dataUrl;
+      document.getElementById('crop-x').value = tempCrop.x;
+      document.getElementById('crop-y').value = tempCrop.y;
+      document.getElementById('crop-scale').value = tempCrop.scale;
+      document.getElementById('crop-caption-input').value = tempCrop.caption;
+
+      setCropFit(tempCrop.fit);
+      document.getElementById('crop-modal').classList.remove('hidden');
+    }
+
+    function closeCropModal() {
+      document.getElementById('crop-modal').classList.add('hidden');
+      activeCropTarget = null;
+    }
+
+    function setCropFit(fitMode) {
+      tempCrop.fit = fitMode;
+      const btnCover = document.getElementById('crop-mode-cover');
+      const btnContain = document.getElementById('crop-mode-contain');
+      const sliders = document.getElementById('crop-sliders-area');
+
+      if (fitMode === 'cover') {
+        btnCover.className = 'neo-btn py-2 px-3 rounded-lg text-xs font-black bg-[#161616] text-[#D9F950]';
+        btnContain.className = 'neo-btn py-2 px-3 rounded-lg text-xs font-black bg-white text-[#161616]';
+        sliders.classList.remove('opacity-40', 'pointer-events-none');
+      } else {
+        btnContain.className = 'neo-btn py-2 px-3 rounded-lg text-xs font-black bg-[#161616] text-[#D9F950]';
+        btnCover.className = 'neo-btn py-2 px-3 rounded-lg text-xs font-black bg-white text-[#161616]';
+        sliders.classList.add('opacity-40', 'pointer-events-none');
+      }
+      updateCropPreview();
+    }
+
+    function updateCropPreview() {
+      tempCrop.x = Number(document.getElementById('crop-x').value);
+      tempCrop.y = Number(document.getElementById('crop-y').value);
+      tempCrop.scale = Number(document.getElementById('crop-scale').value);
+
+      document.getElementById('crop-x-val').textContent = `${tempCrop.x}%`;
+      document.getElementById('crop-y-val').textContent = `${tempCrop.y}%`;
+      document.getElementById('crop-scale-val').textContent = `${(tempCrop.scale / 100).toFixed(1)}x`;
+
+      const img = document.getElementById('crop-preview-img');
+      img.style.cssText = getPhotoStyle(tempCrop);
+    }
+
+    function resetCropValues() {
+      document.getElementById('crop-x').value = 50;
+      document.getElementById('crop-y').value = 50;
+      document.getElementById('crop-scale').value = 100;
+      updateCropPreview();
+    }
+
+    function saveCropModal() {
+      const photo = getTargetPhotoObj(activeCropTarget);
+      if (photo) {
+        photo.x = tempCrop.x;
+        photo.y = tempCrop.y;
+        photo.scale = tempCrop.scale;
+        photo.fit = tempCrop.fit;
+        photo.caption = document.getElementById('crop-caption-input').value.trim();
+      }
+      closeCropModal();
+      if (state.step === 1) renderMonthsEditor();
+      if (state.step === 2) renderSectionsEditor();
+      if (state.step === 3) renderFinalResult();
+      showToast('사진 영역 및 한 줄 메모가 저장되었어요!');
+    }
+
+    // Drag gesture inside crop preview box
+    (function initCropDrag() {
+      const box = document.getElementById('crop-preview-box');
+      let dragging = false, startX = 0, startY = 0, origX = 50, origY = 50;
+
+      const onDown = (clientX, clientY) => {
+        if (tempCrop.fit !== 'cover') return;
+        dragging = true;
+        startX = clientX;
+        startY = clientY;
+        origX = tempCrop.x;
+        origY = tempCrop.y;
+      };
+      const onMove = (clientX, clientY) => {
+        if (!dragging) return;
+        const dx = ((clientX - startX) / box.clientWidth) * 100;
+        const dy = ((clientY - startY) / box.clientHeight) * 100;
+        const nx = Math.min(100, Math.max(0, Math.round(origX - dx)));
+        const ny = Math.min(100, Math.max(0, Math.round(origY - dy)));
+        document.getElementById('crop-x').value = nx;
+        document.getElementById('crop-y').value = ny;
+        updateCropPreview();
+      };
+      const onUp = () => { dragging = false; };
+
+      box.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onUp);
+
+      box.addEventListener('touchstart', e => {
+        if (e.touches[0]) onDown(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      window.addEventListener('touchmove', e => {
+        if (dragging && e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      window.addEventListener('touchend', onUp);
+    })();
+
+    /* RESULT RENDERING (FEED & STORY VIEW) */
+    function setResultMode(mode) {
+      state.resultMode = mode;
+      const btnFeed = document.getElementById('btn-mode-feed');
+      const btnStory = document.getElementById('btn-mode-story');
+      const feedBox = document.getElementById('result-feed-container');
+      const storyBox = document.getElementById('result-story-container');
+
+      if (mode === 'feed') {
+        btnFeed.className = 'neo-btn px-3 py-1.5 rounded-lg text-xs font-black bg-[#161616] text-[#D9F950]';
+        btnStory.className = 'neo-btn px-3 py-1.5 rounded-lg text-xs font-black bg-white text-[#161616]';
+        feedBox.classList.remove('hidden');
+        storyBox.classList.add('hidden');
+      } else {
+        btnStory.className = 'neo-btn px-3 py-1.5 rounded-lg text-xs font-black bg-[#161616] text-[#D9F950]';
+        btnFeed.className = 'neo-btn px-3 py-1.5 rounded-lg text-xs font-black bg-white text-[#161616]';
+        feedBox.classList.add('hidden');
+        storyBox.classList.remove('hidden');
+        state.storyIndex = 0;
+        renderStoryView();
+      }
+    }
+
+    function renderCommentBlock(targetType, targetKey, comments) {
+      const listHtml = comments.length > 0
+        ? `<div class="space-y-1.5 mb-2.5">
+            ${comments.map(c => `
+              <div class="text-xs bg-white px-2.5 py-1.5 rounded-lg border border-[#161616]/25 flex items-baseline justify-between gap-2">
+                <div>
+                  <span class="font-black text-[#161616] mr-1.5">@${escapeHtml(c.author)}</span>
+                  <span class="text-neutral-800">${escapeHtml(c.text)}</span>
+                </div>
+                <span class="text-[10px] text-neutral-400 shrink-0">${c.time}</span>
+              </div>
+            `).join('')}
+          </div>`
+        : '';
+
+      return `
+        <div class="mt-3 pt-3 border-t border-dashed border-neutral-300">
+          ${listHtml}
+          <form onsubmit="addComment(event, '${targetType}', '${targetKey}')" class="flex gap-1.5">
+            <input type="text" placeholder="이 기록에 친구 댓글 남기기..." maxlength="80"
+              class="flex-1 px-2.5 py-1.5 text-xs font-medium bg-[#FAF8F2] border border-[#161616] rounded-lg focus:outline-none focus:bg-white" />
+            <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#161616] text-[#D9F950] text-xs font-black shrink-0">
+              등록
+            </button>
+          </form>
+        </div>
+      `;
+    }
+
+    function addComment(event, targetType, targetKey) {
+      event.preventDefault();
+      const input = event.target.querySelector('input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const authorInput = document.getElementById('commenter-name').value.trim();
+      const author = authorInput || '익명친구';
+      const now = new Date();
+      const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      if (targetType === 'month') {
+        const idx = Number(targetKey);
+        state.months[idx].comments.push({ author, text, time });
+      } else if (targetType === 'section') {
+        state.sections[targetKey].comments.push({ author, text, time });
+      }
+
+      input.value = '';
+      if (state.resultMode === 'feed') {
+        renderFinalResult();
+      } else {
+        renderStoryView();
+      }
+      showToast('댓글이 등록되었어요!');
+    }
+
+    function toggleStamp(stampLabel) {
+      state.stamps[stampLabel] = (state.stamps[stampLabel] || 0) + 1;
+      renderFinalResult();
+    }
+
+    function renderFinalResult() {
+      const container = document.getElementById('result-feed-container');
+      const activeSections = SECTIONS_SCHEMA.filter(s => !state.sections[s.id].skipped);
+      const scores = state.months.map(m => m.score);
+      const avgScore = (scores.reduce((a, b) => a + b, 0) / 12).toFixed(1);
+      const maxScore = Math.max(...scores);
+      const minScore = Math.min(...scores);
+
+      // Monthly Cards HTML
+      const monthsHtml = state.months.map((m, idx) => {
+        const isPeak = m.score === maxScore;
+        const isLow = m.score === minScore && maxScore !== minScore;
+        const badge = isPeak
+          ? `<span class="text-[10px] font-black px-2 py-0.5 rounded bg-[#D9F950] border border-[#161616]">👑 PEAK</span>`
+          : (isLow ? `<span class="text-[10px] font-black px-2 py-0.5 rounded bg-[#FFE3EE] border border-[#161616]">💦 LOW</span>` : '');
+
+        return `
+          <div class="neo-box-sm p-4 rounded-2xl bg-white flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-mono-kitsch font-black text-sm px-2 py-0.5 rounded bg-[#161616] text-white">${String(m.month).padStart(2, '0')}월</span>
+                  <span class="font-mono-kitsch text-xs font-black text-[#FF4D8D]">${m.score}/10점</span>
+                </div>
+                ${badge}
+              </div>
+
+              ${m.photo ? `
+                <div class="my-2.5 p-2 bg-[#FAF8F2] border border-[#161616] rounded-xl">
+                  <div class="aspect-[4/3] w-full rounded-lg overflow-hidden border border-[#161616] bg-[#161616]">
+                    <img src="${m.photo.dataUrl}" style="${getPhotoStyle(m.photo)}" class="w-full h-full" />
+                  </div>
+                  ${m.photo.caption ? `<p class="text-[11px] font-bold text-neutral-700 mt-1.5 px-0.5">“${escapeHtml(m.photo.caption)}”</p>` : ''}
+                </div>
+              ` : ''}
+
+              <p class="text-xs sm:text-sm font-bold text-neutral-800 leading-relaxed">
+                ${m.memo ? escapeHtml(m.memo) : '<span class="text-neutral-400 font-normal">기록된 한 줄 메모가 없습니다.</span>'}
+              </p>
+            </div>
+
+            ${renderCommentBlock('month', idx, m.comments)}
+          </div>
+        `;
+      }).join('');
+
+      // Active Sections HTML
+      const sectionsHtml = activeSections.map(sec => {
+        const secState = state.sections[sec.id];
+        const qListHtml = sec.questions.map(q => {
+          const ans = secState.answers[q.key];
+          return `
+            <div class="bg-[#FAF8F2] p-3 rounded-xl border border-[#161616]/20">
+              <div class="text-[11px] font-black text-neutral-500 mb-1">${q.label}</div>
+              <div class="text-xs sm:text-sm font-bold text-[#161616] whitespace-pre-line leading-relaxed">
+                ${ans ? escapeHtml(ans) : '<span class="text-neutral-400 font-normal">미작성</span>'}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const photosGrid = secState.photos.length > 0 ? `
+          <div class="grid grid-cols-1 ${secState.photos.length === 2 ? 'sm:grid-cols-2' : (secState.photos.length >= 3 ? 'sm:grid-cols-3' : '')} gap-2.5 pt-1">
+            ${secState.photos.map(p => `
+              <div class="p-2 rounded-xl bg-[#FAF8F2] border-2 border-[#161616]">
+                <div class="aspect-[4/3] w-full rounded-lg overflow-hidden border border-[#161616] bg-[#161616]">
+                  <img src="${p.dataUrl}" style="${getPhotoStyle(p)}" class="w-full h-full" />
+                </div>
+                ${p.caption ? `<p class="text-[11px] font-bold text-neutral-700 mt-1.5">“${escapeHtml(p.caption)}”</p>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        ` : '';
+
+        return `
+          <article class="neo-box p-5 sm:p-6 rounded-2xl bg-white relative space-y-3.5">
+            <div class="tape-strip"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#161616] pb-3">
+              <div>
+                <span class="font-mono-kitsch text-xs font-black px-2 py-0.5 bg-[#D9F950] border border-[#161616] rounded">CHAPTER ${sec.num}</span>
+                <h3 class="text-xl font-black mt-1.5">${sec.title}</h3>
+              </div>
+              <span class="text-[11px] font-bold text-neutral-500 bg-[#FAF8F2] px-2.5 py-1 rounded-lg border border-neutral-300">${sec.sub}</span>
+            </div>
+
+            ${photosGrid}
+            <div class="space-y-2.5">${qListHtml}</div>
+            ${renderCommentBlock('section', sec.id, secState.comments)}
+          </article>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <!-- Cover / Header Card -->
+        <div class="neo-box p-6 sm:p-7 rounded-2xl bg-white relative overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="font-mono-kitsch text-xs font-black px-2.5 py-1 bg-[#161616] text-[#D9F950] rounded">2026 RECAP ARCHIVE</span>
+            ${state.group ? `<span class="text-xs font-black px-2.5 py-1 rounded-full bg-[#FFE3EE] border border-[#161616]">#${escapeHtml(state.group)}</span>` : ''}
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black tracking-tight mb-2">
+            <span class="highlight-marker">${escapeHtml(state.nickname)}</span>의 2026 RECAP
+          </h2>
+          <p class="text-xs sm:text-sm font-bold text-neutral-600 mb-5">
+            올해 평균 텐션 지수 <span class="text-[#FF4D8D] font-black font-mono-kitsch">${avgScore} / 10점</span> · 총 ${activeSections.length}개 챕터 기록 완료
+          </p>
+
+          <!-- Final Curve Graph -->
+          <div class="bg-[#FAF8F2] border-2 border-[#161616] rounded-xl p-3 sm:p-4">
+            <div class="text-xs font-black mb-2 flex items-center justify-between">
+              <span>📈 2026 MONTHLY TENSION GRAPH</span>
+              <span class="font-mono-kitsch text-[11px] text-neutral-500">JAN — DEC</span>
+            </div>
+            <div class="w-full overflow-x-auto">
+              <svg id="curve-svg-result" viewBox="0 0 620 210" class="w-full min-w-[460px] h-auto"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Monthly Log Grid -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-lg font-black">🗓️ 월별 아카이브 & 친구 댓글</h3>
+            <span class="text-xs font-bold text-neutral-500">1월 ~ 12월</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            ${monthsHtml}
+          </div>
+        </div>
+
+        <!-- Chapters List -->
+        <div class="space-y-4">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-lg font-black">📑 챕터별 연말결산 기록</h3>
+            <span class="text-xs font-bold text-neutral-500">${activeSections.length} Chapters</span>
+          </div>
+          ${sectionsHtml}
+        </div>
+
+        <!-- Reaction Stamps -->
+        <div class="neo-box p-5 rounded-2xl bg-[#FAF8F2] space-y-3">
+          <div class="text-sm font-black">💌 친구 결산 도장 찍어주기</div>
+          <div class="flex flex-wrap gap-2">
+            ${STAMP_OPTIONS.map(st => {
+              const cnt = state.stamps[st] || 0;
+              return `
+                <button type="button" onclick="toggleStamp('${st}')"
+                  class="neo-btn px-3 py-1.5 rounded-full bg-white text-xs font-black flex items-center gap-1.5 hover:bg-[#D9F950]">
+                  <span>${st}</span>
+                  <span class="font-mono-kitsch px-1.5 py-0.2 rounded-full bg-[#161616] text-white text-[10px]">${cnt}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      renderCurveSVG('curve-svg-result', false);
+      if (state.resultMode === 'story') {
+        renderStoryView();
+      }
+    }
+
+    function buildStorySlides() {
+      const slides = [];
+      slides.push({ type: 'overview' });
+      state.months.forEach((m, idx) => {
+        if (m.memo || m.photo || m.comments.length > 0) {
+          slides.push({ type: 'month', monthIdx: idx });
+        }
+      });
+      if (slides.length === 1) {
+        state.months.forEach((_, idx) => slides.push({ type: 'month', monthIdx: idx }));
+      }
+      SECTIONS_SCHEMA.forEach(sec => {
+        if (!state.sections[sec.id].skipped) {
+          slides.push({ type: 'section', sec });
+        }
+      });
+      return slides;
+    }
+
+    function renderStoryView() {
+      const container = document.getElementById('result-story-container');
+      const slides = buildStorySlides();
+      if (state.storyIndex >= slides.length) state.storyIndex = 0;
+      if (state.storyIndex < 0) state.storyIndex = slides.length - 1;
+
+      const current = slides[state.storyIndex];
+      const progressBars = slides.map((_, idx) => `
+        <div onclick="jumpStory(${idx})" class="h-1.5 flex-1 rounded-full cursor-pointer ${idx <= state.storyIndex ? 'bg-[#161616]' : 'bg-neutral-300'}"></div>
+      `).join('');
+
+      let bodyHtml = '';
+      if (current.type === 'overview') {
+        const scores = state.months.map(m => m.score);
+        const avg = (scores.reduce((a, b) => a + b, 0) / 12).toFixed(1);
+        bodyHtml = `
+          <div class="space-y-4">
+            <span class="font-mono-kitsch text-xs font-black px-2.5 py-1 bg-[#D9F950] border border-[#161616] rounded">COVER · 2026 RECAP</span>
+            <h3 class="text-2xl sm:text-3xl font-black leading-tight">
+              <span class="highlight-marker">${escapeHtml(state.nickname)}</span>의<br/>2026년 한눈에 보기
+            </h3>
+            <p class="text-xs font-bold text-neutral-600">평균 텐션 ${avg}/10점 · 좌우 버튼으로 월별·챕터별 스토리를 넘겨보세요!</p>
+            <div class="bg-[#FAF8F2] border-2 border-[#161616] rounded-xl p-3">
+              <svg id="curve-svg-story" viewBox="0 0 620 210" class="w-full h-auto"></svg>
+            </div>
+          </div>
+        `;
+      } else if (current.type === 'month') {
+        const m = state.months[current.monthIdx];
+        bodyHtml = `
+          <div class="space-y-3.5">
+            <div class="flex items-center justify-between">
+              <span class="font-mono-kitsch text-xs font-black px-2.5 py-1 bg-[#161616] text-[#D9F950] rounded">2026.${String(m.month).padStart(2, '0')} ARCHIVE</span>
+              <span class="font-mono-kitsch text-sm font-black text-[#FF4D8D]">텐션 ${m.score} / 10점</span>
+            </div>
+
+            ${m.photo ? `
+              <div class="p-2.5 bg-[#FAF8F2] border-2 border-[#161616] rounded-xl">
+                <div class="aspect-[4/3] w-full rounded-lg overflow-hidden border border-[#161616] bg-[#161616]">
+                  <img src="${m.photo.dataUrl}" style="${getPhotoStyle(m.photo)}" class="w-full h-full" />
+                </div>
+                ${m.photo.caption ? `<p class="text-xs font-black text-neutral-800 mt-2">“${escapeHtml(m.photo.caption)}”</p>` : ''}
+              </div>
+            ` : ''}
+
+            <div class="p-4 rounded-xl bg-[#FAF8F2] border-2 border-[#161616]">
+              <div class="text-[11px] font-black text-neutral-500 mb-1">${m.month}월의 한 줄 기록</div>
+              <p class="text-sm sm:text-base font-black">${m.memo ? escapeHtml(m.memo) : '작성된 메모가 없습니다.'}</p>
+            </div>
+
+            ${renderCommentBlock('month', current.monthIdx, m.comments)}
+          </div>
+        `;
+      } else if (current.type === 'section') {
+        const sec = current.sec;
+        const secState = state.sections[sec.id];
+        bodyHtml = `
+          <div class="space-y-3.5">
+            <div>
+              <span class="font-mono-kitsch text-xs font-black px-2.5 py-0.5 bg-[#D9F950] border border-[#161616] rounded">CHAPTER ${sec.num}</span>
+              <h3 class="text-2xl font-black mt-1.5">${sec.title}</h3>
+              <p class="text-xs font-bold text-neutral-500">${sec.sub}</p>
+            </div>
+
+            ${secState.photos.length > 0 ? `
+              <div class="grid grid-cols-${Math.min(secState.photos.length, 3)} gap-2">
+                ${secState.photos.map(p => `
+                  <div class="p-1.5 rounded-xl bg-[#FAF8F2] border border-[#161616]">
+                    <div class="aspect-[4/3] w-full rounded overflow-hidden bg-[#161616]">
+                      <img src="${p.dataUrl}" style="${getPhotoStyle(p)}" class="w-full h-full" />
+                    </div>
+                    ${p.caption ? `<p class="text-[10px] font-bold mt-1 truncate">“${escapeHtml(p.caption)}”</p>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            <div class="space-y-2">
+              ${sec.questions.map(q => `
+                <div class="p-3 rounded-xl bg-[#FAF8F2] border border-[#161616]/25">
+                  <div class="text-[11px] font-black text-neutral-500">${q.label}</div>
+                  <div class="text-xs sm:text-sm font-bold mt-0.5 whitespace-pre-line">${secState.answers[q.key] ? escapeHtml(secState.answers[q.key]) : '-'}</div>
+                </div>
+              `).join('')}
+            </div>
+
+            ${renderCommentBlock('section', sec.id, secState.comments)}
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="neo-box p-4 sm:p-6 rounded-2xl bg-white space-y-4">
+          <!-- Story Progress Bars -->
+          <div class="flex items-center gap-1.5">${progressBars}</div>
+
+          <div class="flex items-center justify-between text-xs font-bold text-neutral-500">
+            <span>@${escapeHtml(state.nickname)} · 2026 RECAP</span>
+            <span class="font-mono-kitsch">${state.storyIndex + 1} / ${slides.length}</span>
+          </div>
+
+          <div class="min-h-[340px]">${bodyHtml}</div>
+
+          <!-- Story Navigation Buttons -->
+          <div class="flex items-center justify-between gap-3 pt-2 border-t-2 border-[#161616]">
+            <button type="button" onclick="prevStory()" class="neo-btn flex-1 py-2.5 rounded-xl bg-white text-xs font-black">
+              ◀ 이전 카드
+            </button>
+            <button type="button" onclick="nextStory()" class="neo-btn flex-1 py-2.5 rounded-xl bg-[#161616] text-[#D9F950] text-xs font-black">
+              다음 카드 ▶
+            </button>
+          </div>
+        </div>
+      `;
+
+      if (current.type === 'overview') {
+        renderCurveSVG('curve-svg-story', false);
+      }
+    }
+
+    function prevStory() {
+      state.storyIndex--;
+      renderStoryView();
+    }
+    function nextStory() {
+      state.storyIndex++;
+      renderStoryView();
+    }
+    function jumpStory(idx) {
+      state.storyIndex = idx;
+      renderStoryView();
+    }
+
+    function copyShareLink() {
+      // 텍스트 데이터(닉네임, 월별 점수/메모, 섹션 답변, 댓글)를 URL 해시에 담아 공유 링크 생성
+      const sharePayload = {
+        nickname: state.nickname,
+        group: state.group,
+        theme: state.theme,
+        months: state.months.map(m => ({
+          month: m.month,
+          score: m.score,
+          memo: m.memo,
+          comments: m.comments
+        })),
+        sections: Object.fromEntries(
+          Object.entries(state.sections).map(([k, v]) => [k, {
+            skipped: v.skipped,
+            answers: v.answers,
+            comments: v.comments
+          }])
+        ),
+        stamps: state.stamps
+      };
+
+      try {
+        const encoded = btoa(encodeURIComponent(JSON.stringify(sharePayload)));
+        const shareUrl = `${window.location.origin}${window.location.pathname}#recap=${encoded}`;
+        navigator.clipboard.writeText(shareUrl);
+        showToast('작성한 2026 RECAP 공유 링크가 복사되었어요!');
+      } catch (e) {
+        navigator.clipboard.writeText(window.location.href);
+        showToast('현재 페이지 링크가 복사되었어요!');
+      }
+    }
+
+    function loadFromUrlHash() {
+      const hash = window.location.hash;
+      if (!hash || !hash.startsWith('#recap=')) return false;
+      try {
+        const encoded = hash.replace('#recap=', '');
+        const parsed = JSON.parse(decodeURIComponent(atob(encoded)));
+        if (parsed && parsed.nickname) {
+          state.nickname = parsed.nickname;
+          state.group = parsed.group || '';
+          state.theme = parsed.theme || 'pink';
+          setTheme(state.theme);
+          if (Array.isArray(parsed.months)) {
+            parsed.months.forEach((pm, i) => {
+              if (state.months[i]) {
+                state.months[i].score = pm.score ?? 6;
+                state.months[i].memo = pm.memo || '';
+                state.months[i].comments = pm.comments || [];
+              }
+            });
+          }
+          if (parsed.sections) {
+            Object.entries(parsed.sections).forEach(([k, sv]) => {
+              if (state.sections[k]) {
+                state.sections[k].skipped = Boolean(sv.skipped);
+                state.sections[k].answers = sv.answers || {};
+                state.sections[k].comments = sv.comments || [];
+              }
+            });
+          }
+          state.stamps = parsed.stamps || {};
+          document.getElementById('input-nickname').value = state.nickname;
+          document.getElementById('input-group').value = state.group;
+          goStep(3);
+          return true;
+        }
+      } catch (e) {
+        console.warn('링크 데이터 복원 실패:', e);
+      }
+      return false;
+    }
+
+    function makeSampleSvgDataUrl(bg, emoji, label) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="450">
+        <rect width="100%" height="100%" fill="${bg}"/>
+        <circle cx="300" cy="195" r="75" fill="#ffffff" stroke="#161616" stroke-width="6"/>
+        <text x="300" y="218" font-size="68" text-anchor="middle">${emoji}</text>
+        <text x="300" y="340" font-size="28" font-weight="900" font-family="sans-serif" fill="#161616" text-anchor="middle">${label}</text>
+      </svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    function loadDemoData() {
+      state.nickname = '민송';
+      state.group = '2026 연말결산 크루';
+      document.getElementById('input-nickname').value = state.nickname;
+      document.getElementById('input-group').value = state.group;
+      setTheme('pink');
+
+      const sampleMonths = [
+        { score: 6, memo: '새해 다짐 세우고 루틴 잡기 시작!' },
+        { score: 8, memo: '성수 팝업 프로젝트 대박나서 뿌듯했던 달' },
+        { score: 5, memo: '환절기 체력 이슈로 잠시 숨 고르기' },
+        { score: 7, memo: '봄바람 맞으며 한강 러닝 & 피크닉' },
+        { score: 9, memo: '10주년 캠페인 역대급 성과 달성 🎉' },
+        { score: 8, memo: '새로운 팀으로 합류! 설레는 출발' },
+        { score: 4, memo: '무더위 + 야근 콤보로 텐션 바닥 찍음' },
+        { score: 7, memo: '생일 주간 & 여름 휴가로 에너지 충전' },
+        { score: 10, memo: '올해 최고의 하이라이트! 직관도 이기고 일도 술술' },
+        { score: 8, memo: '가을 캠페인 런칭 완료 후 여유 만끽' },
+        { score: 7, memo: '독립 준비하면서 인테리어 구경 다니기' },
+        { score: 9, memo: '친구들과 2026 RECAP 공유하며 훈훈한 마무리' }
+      ];
+
+      sampleMonths.forEach((sm, idx) => {
+        state.months[idx].score = sm.score;
+        state.months[idx].memo = sm.memo;
+        state.months[idx].comments = [];
+        state.months[idx].photo = null;
+      });
+
+      state.months[4].photo = {
+        dataUrl: makeSampleSvgDataUrl('#D9F950', '🏆', 'MAY · CAMPAIGN HIT'),
+        x: 50, y: 50, scale: 100, fit: 'cover',
+        caption: '팀원들이랑 밤새 준비한 캠페인 터진 날!'
+      };
+      state.months[4].comments.push({ author: '수지', text: '이때 진짜 레전드였지 고생 많았어!!', time: '21:14' });
+
+      state.months[8].photo = {
+        dataUrl: makeSampleSvgDataUrl('#FFE3EE', '⚾', 'SEPT · 9TH INNING WIN'),
+        x: 50, y: 50, scale: 100, fit: 'cover',
+        caption: '잠실 직관 9회말 역전승 직캠 찍은 날'
+      };
+      state.months[8].comments.push({ author: '선영', text: '승요 등극 축하해 ㅋㅋㅋ', time: '22:03' });
+
+      state.sections.sec1.skipped = false;
+      state.sections.sec1.answers = {
+        q1: '새로운 팀 이동 & 대형 시즌 캠페인 완주',
+        q2: 'AI 자동화 워크플로우와 인터랙티브 웹 페이지까지 직접 기획·구현!',
+        q3: '완벽하지 않아도 일단 시작하면 결국 내 것이 된다는 것'
+      };
+      state.sections.sec1.photos = [{
+        dataUrl: makeSampleSvgDataUrl('#E0F2FE', '💻', '2026 WORK LOG'),
+        x: 50, y: 50, scale: 100, fit: 'cover',
+        caption: '런칭 직전 최종 점검하던 새벽'
+      }];
+      state.sections.sec1.comments = [{ author: '지혜', text: '올해 진짜 일당백 그 자체였음 👏', time: '23:10' }];
+
+      state.sections.sec2.skipped = false;
+      state.sections.sec2.answers = {
+        q1: '우주소녀 - 이루리 (매년 1월 1일 국룰)',
+        q2: '데이식스 - 한 페이지가 될 수 있게',
+        q3: '1) 데이식스 Fourever / 2) 한로로 이상비행 / 3) 에스파 Armageddon'
+      };
+
+      state.sections.sec3.skipped = false;
+      state.sections.sec3.answers = {
+        q1: '올해도 변함없는 나의 본진 최애',
+        q2: '단독 콘서트 막콘, 생일카페 투어, VR 콘서트 관람',
+        q3: '앙콘 앵콜 무대에서 슬로건 이벤트 성공했을 때',
+        q4: '1) 컴백 첫 음방 엔딩요정 2) 월드투어 파이널 3) 자컨 레전드 에피소드'
+      };
+
+      state.sections.sec4.skipped = false;
+      state.sections.sec4.answers = {
+        q1: '잠실 직관 6회 (승요 4회 / 패요 2회)',
+        q2: '9월 3루 레드석에서 본 9회말 끝내기 역전 경기',
+        q3: '혈압 오르는 날도 많았지만 결국 야구 없는 겨울은 심심해...'
+      };
+
+      state.sections.sec5.skipped = false;
+      state.sections.sec5.answers = {
+        q1: '부산, 강릉, 대구',
+        q2: '오랜만에 내려가서 바다 보며 푹 쉬었던 부산 여행'
+      };
+      state.sections.sec5.photos = [{
+        dataUrl: makeSampleSvgDataUrl('#FEF08A', '🌊', 'BUSAN OCEAN VIEW'),
+        x: 50, y: 50, scale: 100, fit: 'cover',
+        caption: '광안대교 야경 보면서 물멍 때리기'
+      }];
+
+      state.sections.sec6.skipped = true;
+      state.sections.sec7.skipped = false;
+      state.sections.sec7.answers = {
+        q1: '모순, 일의 격, 트렌드 코리아 2026',
+        q2: '“인생은 탐구하면서 살아가는 것이 아니라, 살아가면서 탐구하는 것이다.”'
+      };
+
+      state.sections.sec8.skipped = false;
+      state.sections.sec8.answers = {
+        q1: '바쁘게 달렸지만 내 취향과 속도를 단단하게 찾아간 한 해!',
+        q2: '데이식스 - Happy'
+      };
+
+      state.stamps = { '🔥 갓생 인정': 4, '🎉 올해의 주인공': 3, '💖 최애와 함께': 2 };
+
+      goStep(3);
+      showToast('예시 데이터로 2026 RECAP을 채웠어요! 스토리 뷰도 눌러보세요.');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"')
+        .replace(/'/g, ''');
+    }
+
+    // Init
+    setTheme('pink');
+    if (!loadFromUrlHash()) {
+      goStep(0);
+    }
+  </script>
+</body>
+</html>
