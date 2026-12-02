@@ -8,7 +8,8 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
     :root {
       --bg-paper: #F7F5EE;
@@ -18,7 +19,7 @@
       --accent-secondary: #FFB8D2;
     }
     body {
-      font-family: 'Noto Sans KR', sans-serif;
+      font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', sans-serif;
       background-color: var(--bg-paper);
       color: var(--ink);
       background-image:
@@ -28,7 +29,7 @@
       overflow-x: hidden;
     }
     .font-mono-kitsch {
-      font-family: 'IBM Plex Mono', 'Noto Sans KR', monospace;
+      font-family: 'IBM Plex Mono', 'Pretendard Variable', monospace;
     }
     .neo-box {
       background: #FFFFFF;
@@ -108,17 +109,17 @@
   <!-- Top Navigation -->
   <header class="sticky top-0 z-30 bg-[#F7F5EE]/95 backdrop-blur border-b-2 border-[#161616]">
     <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 cursor-pointer" onclick="goHome()">
-        <span class="px-2 py-0.5 text-xs font-black bg-[#161616] text-[#D9F950] font-mono-kitsch tracking-wider">VOL.26</span>
-        <h1 class="font-black text-base sm:text-lg tracking-tight">2026 RECAP</h1>
+      <div class="flex items-center gap-2 cursor-pointer shrink-0" onclick="goHome()">
+        <span class="hidden sm:inline px-2 py-0.5 text-xs font-black bg-[#161616] text-[#D9F950] font-mono-kitsch tracking-wider">VOL.26</span>
+        <h1 class="font-black text-base sm:text-lg tracking-tight whitespace-nowrap">2026 RECAP</h1>
       </div>
 
-      <div class="flex flex-wrap justify-end items-center gap-1.5 text-xs font-bold">
+      <div class="flex flex-nowrap justify-end items-center gap-1 text-xs font-bold">
         <button onclick="goHome()" id="nav-home" class="px-2.5 py-1 rounded border-2 border-[#161616] bg-white">홈</button>
         <button onclick="goStep(0)" id="nav-0" class="px-2.5 py-1 rounded border-2 border-[#161616] bg-white">시작</button>
-        <button onclick="goStep(1)" id="nav-1" class="px-2.5 py-1 rounded border-2 border-[#161616] bg-white">1.곡선</button>
-        <button onclick="goStep(2)" id="nav-2" class="px-2.5 py-1 rounded border-2 border-[#161616] bg-white">2.문답</button>
-        <button onclick="goStep(3)" id="nav-3" class="px-2.5 py-1 rounded border-2 border-[#161616] bg-white">3.결과</button>
+        <button onclick="goStep(1)" id="nav-1" class="px-2.5 py-1 rounded border-2 border-[#161616] bg-white">곡선</button>
+        <button onclick="goStep(2)" id="nav-2" class="px-2.5 py-1 rounded border-2 border-[#161616] bg-white">문답</button>
+        <button onclick="goStep(3)" id="nav-3" class="px-2.5 py-1 rounded border-2 border-[#161616] bg-white">결과</button>
       </div>
     </div>
   </header>
@@ -209,15 +210,15 @@
             <div class="grid grid-cols-3 gap-2.5">
               <button type="button" onclick="setTheme('pink')" id="theme-pink"
                 class="neo-btn py-2 px-3 rounded-lg bg-[#FFE3EE] text-xs font-black flex items-center justify-center gap-1.5">
-                <span class="w-3 h-3 rounded-full bg-[#FF4D8D] border border-[#161616]"></span> 버블검 핑크
+                <span class="w-3 h-3 rounded-full bg-[#FF4D8D] border border-[#161616]"></span> 핑크
               </button>
               <button type="button" onclick="setTheme('lime')" id="theme-lime"
                 class="neo-btn py-2 px-3 rounded-lg bg-[#F1FCD4] text-xs font-black flex items-center justify-center gap-1.5">
-                <span class="w-3 h-3 rounded-full bg-[#A3E635] border border-[#161616]"></span> 라임 옐로우
+                <span class="w-3 h-3 rounded-full bg-[#A3E635] border border-[#161616]"></span> 라임
               </button>
               <button type="button" onclick="setTheme('blue')" id="theme-blue"
                 class="neo-btn py-2 px-3 rounded-lg bg-[#E0F2FE] text-xs font-black flex items-center justify-center gap-1.5">
-                <span class="w-3 h-3 rounded-full bg-[#38BDF8] border border-[#161616]"></span> 소다 블루
+                <span class="w-3 h-3 rounded-full bg-[#38BDF8] border border-[#161616]"></span> 블루
               </button>
             </div>
           </div>
@@ -463,7 +464,7 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-[#161616] text-[#D9F950] border-2 border-[#D9F950] text-xs font-black shadow-lg">
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden w-max max-w-[90vw] text-center leading-relaxed px-4 py-2.5 rounded-xl bg-[#161616] text-[#D9F950] border-2 border-[#D9F950] text-xs font-black shadow-lg">
   </div>
 
   <script>
@@ -662,12 +663,41 @@
     let activeCropTarget = null;
     let tempCrop = { x: 50, y: 50, scale: 100, fit: 'cover', caption: '' };
 
-    function showToast(msg) {
+    function showToast(msg, ms) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), ms || 2600);
+    }
+
+    /* ---- DB 오류 안내 (무료 서버 한도 초과 등) ---- */
+    function isQuotaError(err) {
+      if (!err) return false;
+      const code = String(err.code || err.statusCode || err.status || '');
+      const msg = `${err.message || ''} ${err.error || ''} ${err.details || ''} ${err.hint || ''}`.toLowerCase();
+      return ['53100', '54000', '402', '413', '507'].includes(code)
+        || /quota|exceed|limit|disk|no space|too large|payload|paused|restricted|failed to fetch|network/.test(msg);
+    }
+
+    function reportDbError(err, kind) {
+      console.error('DB 오류(' + kind + '):', err);
+      const quota = isQuotaError(err);
+      const MSG = {
+        save: quota
+          ? '🙇 예상치 못한 인기로 무료 서버 한도를 모두 써버렸어요. 양해 부탁드려요! 지금은 링크 저장이 어려우니 화면을 캡처해서 간직해 주세요. 한도가 풀리면 다시 열어둘게요 🙏'
+          : '앗, 저장하는 중에 문제가 생겼어요 🥲 잠시 후 다시 시도해 주세요. 계속되면 화면을 캡처해 두시는 걸 추천해요!',
+        comment: quota
+          ? '🙇 무료 서버 한도를 다 써서 댓글을 저장하지 못했어요. 예상보다 훨씬 많은 분들이 와주셨어요. 양해 부탁드려요!'
+          : '댓글을 저장하지 못했어요 🥲 잠시 후 다시 시도해 주세요.',
+        stamp: quota
+          ? '🙇 무료 서버 한도를 다 써서 도장을 저장하지 못했어요. 양해 부탁드려요!'
+          : '도장을 저장하지 못했어요 🥲 잠시 후 다시 시도해 주세요.',
+        load: quota
+          ? '🙇 예상치 못한 인기로 무료 서버 한도를 다 썼어요. 지금은 결산을 불러올 수 없어요. 양해 부탁드려요, 잠시 후 다시 열어봐 주세요!'
+          : '결산을 불러오지 못했어요 🥲 잠시 후 다시 시도해 주세요.'
+      };
+      showToast(MSG[kind] || MSG.save, 8000);
     }
 
     function setTheme(themeKey) {
@@ -1675,8 +1705,8 @@
           .upload(fileName, blob, { contentType: 'image/jpeg', upsert: false });
 
         if (error) {
-          console.warn('Storage 업로드 경고:', error.message);
-          return photoObj;
+          console.warn('Storage 업로드 실패:', error.message);
+          throw error;
         }
         const { data: pubData } = supabaseClient.storage
           .from('recap-photos')
@@ -1687,6 +1717,7 @@
         }
       } catch (err) {
         console.warn('이미지 처리 오류:', err);
+        throw err; // 사진을 DB에 통째로 넣는 폴백 대신 저장을 중단하고 안내
       }
       return photoObj;
     }
@@ -1747,7 +1778,7 @@
         return shareUrl;
       } catch (err) {
         console.error('Supabase 저장 실패:', err);
-        showToast('DB 저장 오류: Supabase 테이블(recaps) 설정을 확인해 주세요!');
+        reportDbError(err, 'save');
         return null;
       } finally {
         state.isSaving = false;
@@ -1777,9 +1808,9 @@
     }
 
     async function syncInteractionsToDb() {
-      if (!state.recapId) return;
+      if (!state.recapId) return true;
       try {
-        await supabaseClient
+        const { error } = await supabaseClient
           .from('recaps')
           .update({
             months: state.months,
@@ -1787,8 +1818,11 @@
             stamps: state.stamps
           })
           .eq('id', state.recapId);
+        if (error) { syncInteractionsToDb.lastError = error; return false; }
+        return true;
       } catch (e) {
-        console.warn('실시간 반영 오류:', e);
+        syncInteractionsToDb.lastError = e;
+        return false;
       }
     }
 
@@ -1801,7 +1835,11 @@
           .single();
 
         if (error || !data) {
-          if (!silent) showToast('해당 연말결산 페이지를 찾을 수 없어요.');
+          if (!silent) {
+            // PGRST116 = 해당 id 없음. 그 외(네트워크/한도 초과 등)는 양해 안내
+            if (error && error.code !== 'PGRST116') reportDbError(error, 'load');
+            else showToast('해당 연말결산 페이지를 찾을 수 없어요.');
+          }
           return false;
         }
 
@@ -1826,6 +1864,7 @@
         return true;
       } catch (err) {
         console.error('불러오기 오류:', err);
+        if (!silent) reportDbError(err, 'load');
         return false;
       }
     }
@@ -1910,11 +1949,21 @@
         }
       }
 
-      if (targetType === 'month') {
-        const idx = Number(targetKey);
-        state.months[idx].comments.push({ author, text, time });
-      } else if (targetType === 'section') {
-        state.sections[targetKey].comments.push({ author, text, time });
+      const list = targetType === 'month'
+        ? state.months[Number(targetKey)].comments
+        : state.sections[targetKey].comments;
+      const newComment = { author, text, time };
+      list.push(newComment);
+
+      if (state.recapId) {
+        const ok = await syncInteractionsToDb();
+        if (!ok) {
+          // 저장 실패: 화면에 등록된 것처럼 보이지 않도록 되돌리고, 입력한 글은 남겨둠
+          const i = list.indexOf(newComment);
+          if (i >= 0) list.splice(i, 1);
+          reportDbError(syncInteractionsToDb.lastError, 'comment');
+          return;
+        }
       }
 
       input.value = '';
@@ -1925,7 +1974,6 @@
       }
 
       if (state.recapId) {
-        await syncInteractionsToDb();
         showToast('💬 댓글이 저장되어 모두에게 공유되었어요!');
       } else {
         showToast('댓글이 등록되었어요! [내 결과 공유하기]를 누르면 링크로 저장됩니다.');
@@ -1938,10 +1986,15 @@
         if (data && data.stamps) state.stamps = data.stamps;
       }
       state.stamps[stampLabel] = (state.stamps[stampLabel] || 0) + 1;
-      renderFinalResult();
       if (state.recapId) {
-        await syncInteractionsToDb();
+        const ok = await syncInteractionsToDb();
+        if (!ok) {
+          state.stamps[stampLabel] -= 1;
+          reportDbError(syncInteractionsToDb.lastError, 'stamp');
+          return;
+        }
       }
+      renderFinalResult();
     }
 
     function getSectionDisplayMeta(sec, secState) {
@@ -2048,8 +2101,8 @@
                   ${sec.isCustom ? `CUSTOM CHAPTER ${sec.num}` : `CHAPTER ${sec.num}`}
                 </span>
                 <h3 class="text-xl font-black mt-1.5">${escapeHtml(meta.title)}</h3>
+                <p class="text-xs font-bold text-neutral-500 bg-[#FAF8F2] inline-block px-2 py-0.5 rounded border border-neutral-300 mt-1.5">${escapeHtml(meta.sub)}</p>
               </div>
-              <span class="text-[11px] font-bold text-neutral-500 bg-[#FAF8F2] px-2.5 py-1 rounded-lg border border-neutral-300">${escapeHtml(meta.sub)}</span>
             </div>
 
             ${photosGrid}
@@ -2216,7 +2269,7 @@
                 ${sec.isCustom ? `CUSTOM CHAPTER ${sec.num}` : `CHAPTER ${sec.num}`}
               </span>
               <h3 class="text-2xl font-black mt-1.5">${escapeHtml(meta.title)}</h3>
-              <p class="text-xs font-bold text-neutral-500">${escapeHtml(meta.sub)}</p>
+              <p class="text-xs font-bold text-neutral-500 bg-[#FAF8F2] inline-block px-2 py-0.5 rounded border border-neutral-300 mt-1.5">${escapeHtml(meta.sub)}</p>
             </div>
 
             ${secState.photos.length > 0 ? `

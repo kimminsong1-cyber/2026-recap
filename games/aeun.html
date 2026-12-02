@@ -6,7 +6,8 @@
   <title>올해 쌓인 액운 없애기 — 2026 RECAP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="stylesheet" href="common.css" />
   <style>
     body { background-image: linear-gradient(to right, rgba(22,22,22,.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(22,22,22,.045) 1px, transparent 1px); background-size: 22px 22px; }
@@ -33,7 +34,21 @@
     #hud { position: absolute; top: 10px; left: 0; right: 0; text-align: center; z-index: 3; pointer-events: none; color: #fff; font-weight: 900; font-size: 12px; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
     #banner { position: absolute; left: 14px; right: 14px; top: 44px; z-index: 3; pointer-events: none; text-align: center; color: #fff; font-weight: 900; font-size: 17px; line-height: 1.5; text-shadow: 0 2px 8px rgba(0,0,0,.7); }
     #banner small { display: block; font-size: 12px; font-weight: 700; opacity: .85; margin-top: 4px; }
-    #actions { position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 4; display: flex; gap: 10px; justify-content: center; }
+    #stage.dawn #banner { color: #161616; text-shadow: 0 1px 0 rgba(255,255,255,.7); transition: color 1.6s; }
+    #flash { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0;
+      background: radial-gradient(circle at 50% 42%, #FFFFFF 0%, #FFF3B8 35%, rgba(255, 228, 120, 0) 78%); }
+    #flash.on { animation: flash 2.4s ease forwards; }
+    @keyframes flash { 0% { opacity: 0; } 35% { opacity: .95; } 100% { opacity: .4; } }
+    #clover { position: absolute; left: 50%; top: 42%; z-index: 6; width: 250px; margin-left: -125px; margin-top: -150px; pointer-events: none; opacity: 0; transform: scale(.2) rotate(-90deg); }
+    #clover svg { width: 100%; height: auto; display: block; }
+    #clover.show { animation: cloverIn 1.4s cubic-bezier(.2, 1.3, .4, 1) forwards, cloverGlow 1.2s ease-in-out 1.4s infinite alternate; }
+    #clover.out { animation: cloverOut .7s ease forwards; }
+    @keyframes cloverIn { to { opacity: 1; transform: scale(1) rotate(0deg); } }
+    @keyframes cloverGlow { from { filter: drop-shadow(0 0 10px rgba(255, 214, 80, .7)); } to { filter: drop-shadow(0 0 30px rgba(255, 196, 30, 1)); } }
+    @keyframes cloverOut { to { opacity: 0; transform: scale(.55) translateY(-40px); } }
+    .spark { position: absolute; font-size: 22px; opacity: 0; }
+    #clover.show .spark { animation: twinkle 1.1s ease-in-out infinite; }
+    @keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1.1); } }
     #stage.shake { animation: shake .22s linear; }
     @keyframes shake {
       0% { transform: translate(0, 0); } 20% { transform: translate(-5px, 3px); } 40% { transform: translate(5px, -3px); }
@@ -57,7 +72,7 @@
     <div class="neo-box" style="padding:20px">
       <span class="tag mono">SOLO · TAP &amp; SHAKE</span>
       <h1 style="font-size:26px;line-height:1.3;margin:12px 0 6px;font-weight:900">올해 쌓인 <span style="background:linear-gradient(180deg,transparent 55%,#FFB8D2 55%)">액운</span>,<br>싹 털어내기 💥</h1>
-      <p style="font-size:13px;color:#555;line-height:1.7;margin:0 0 16px">털어버리고 싶은 올해의 액운을 <b>3~5개</b> 적어주세요. 먹구름을 5번씩 두드려 깨부수고, 폰을 흔들어 남은 가루까지 털어내면 새해 부적이 나와요.</p>
+      <p style="font-size:13px;color:#555;line-height:1.7;margin:0 0 16px">털어버리고 싶은 올해의 액운을 <b>3~5개</b> 적어주세요. 먹구름을 두드려 깨부수고, 남은 가루까지 쓸어내면 새해 부적이 나와요.</p>
 
       <label style="font-size:12px;font-weight:900">내가 털어낼 액운 (<span id="kw-count">0</span>/5)</label>
       <div id="kw-list" class="row" style="margin:8px 0;min-height:34px"></div>
@@ -85,14 +100,33 @@
       <canvas id="cv"></canvas>
       <div id="hud" class="mono"></div>
       <div id="banner"></div>
-      <div id="actions">
-        <button id="btn-shake" class="neo-btn pink hidden">📳 전체 흔들기</button>
-        <button id="btn-sweep" class="neo-btn lime hidden">🧹 한 번에 쓸어내기</button>
+      <div id="flash"></div>
+      <div id="clover" aria-hidden="true">
+        <svg viewBox="-125 -125 250 290">
+          <defs>
+            <linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="-60" y1="-100" x2="60" y2="0">
+              <stop offset="0" stop-color="#FFF3B0"/><stop offset=".5" stop-color="#FFD54A"/><stop offset="1" stop-color="#E0A100"/>
+            </linearGradient>
+            <path id="leaf" d="M0 0 C -46 -22 -62 -74 -34 -92 C -18 -102 -4 -92 0 -76 C 4 -92 18 -102 34 -92 C 62 -74 46 -22 0 0 Z"/>
+          </defs>
+          <path d="M0 0 C 6 50 -6 90 12 130" fill="none" stroke="#161616" stroke-width="12" stroke-linecap="round"/>
+          <path d="M0 0 C 6 50 -6 90 12 130" fill="none" stroke="#C98A00" stroke-width="6" stroke-linecap="round"/>
+          <g stroke-linejoin="round" stroke-linecap="round">
+            <g transform="rotate(45)"><use href="#leaf" fill="url(#gold)" stroke="#161616" stroke-width="5"/><line x1="0" y1="-8" x2="0" y2="-66" stroke="#fff" stroke-opacity=".6" stroke-width="3"/></g>
+            <g transform="rotate(135)"><use href="#leaf" fill="url(#gold)" stroke="#161616" stroke-width="5"/><line x1="0" y1="-8" x2="0" y2="-66" stroke="#fff" stroke-opacity=".6" stroke-width="3"/></g>
+            <g transform="rotate(225)"><use href="#leaf" fill="url(#gold)" stroke="#161616" stroke-width="5"/><line x1="0" y1="-8" x2="0" y2="-66" stroke="#fff" stroke-opacity=".6" stroke-width="3"/></g>
+            <g transform="rotate(315)"><use href="#leaf" fill="url(#gold)" stroke="#161616" stroke-width="5"/><line x1="0" y1="-8" x2="0" y2="-66" stroke="#fff" stroke-opacity=".6" stroke-width="3"/></g>
+          </g>
+        </svg>
+        <span class="spark" style="left:-14px;top:20px">✨</span>
+        <span class="spark" style="right:-12px;top:50px;animation-delay:.3s">✨</span>
+        <span class="spark" style="left:30px;bottom:30px;animation-delay:.6s">✨</span>
+        <span class="spark" style="right:20px;top:-14px;animation-delay:.9s">✨</span>
       </div>
 
       <div id="result">
         <div style="max-width:420px;margin:0 auto">
-          <div style="text-align:center;font-weight:900;font-size:15px;margin:6px 0 12px">🌅 새해 아침이 밝았어요! 액운 소멸 완료</div>
+          <div style="text-align:center;font-weight:900;font-size:15px;margin:6px 0 12px">모든 액운을 털어냈으니 내년에는 행운이 가득할 거예요 🍀</div>
           <img id="card-img" alt="새해 행운 부적" />
           <div class="row" style="justify-content:center;margin-top:14px">
             <button id="btn-save" class="neo-btn dark">⬇️ 이미지로 저장</button>
@@ -174,7 +208,7 @@
   function onMotion(e) {
     const a = e.accelerationIncludingGravity;
     if (!a || a.x == null) return;
-    if (!sensorLive) { sensorLive = true; setSensorPill('흔들기 센서 ON', true); updateActions(); }
+    if (!sensorLive) { sensorLive = true; setSensorPill('흔들기 센서 ON', true); }
     if (lastAcc) {
       const d = Math.abs(a.x - lastAcc.x) + Math.abs(a.y - lastAcc.y) + Math.abs(a.z - lastAcc.z);
       const now = performance.now();
@@ -216,7 +250,7 @@
   let sweepTimer = null;
   let total = 0;
   const GRAV = 1900;
-  const MAX_HP = 5;
+  const MAX_HP = 7;
 
   function resize() {
     DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -236,7 +270,7 @@
 
   function makeCloud(text, i, n) {
     const scale = Math.min(1, W / 420);
-    ctx.font = '900 ' + Math.round(17 * scale) + 'px "Noto Sans KR", sans-serif';
+    ctx.font = '900 ' + Math.round(17 * scale) + 'px "Pretendard Variable", Pretendard, sans-serif';
     const tw = ctx.measureText(text).width;
     const w = Math.max(120 * scale, Math.min(W * .6, tw + 64 * scale));
     const c = {
@@ -256,23 +290,18 @@
     $('play').classList.remove('hidden');
     stage.classList.remove('dawn');
     $('result').classList.remove('show');
+    $('flash').classList.remove('on'); $('clover').classList.remove('show', 'out'); clearEnd();
     resize();
     total = keywords.length;
     clouds = keywords.map((k, i) => makeCloud(k, i, keywords.length));
     debris = []; phase = 'play';
-    setBanner('☁️ 액운 덩어리를 5번씩 두드려 깨부수세요!', '폰을 흔들면 모든 덩어리에 한꺼번에 금이 가요');
-    updateActions();
+    setBanner('☁️ 액운 덩어리를 마구 두드려 깨부수세요!', '폰을 흔들면 모든 덩어리에 한꺼번에 금이 가요');
     running = true; lastT = performance.now();
     requestAnimationFrame(loop);
     window.scrollTo(0, 0);
   }
 
   function setBanner(t, sub) { $('banner').innerHTML = ''; const d = document.createElement('div'); d.textContent = t; $('banner').appendChild(d); if (sub) { const s = document.createElement('small'); s.textContent = sub; $('banner').appendChild(s); } }
-
-  function updateActions() {
-    $('btn-shake').classList.toggle('hidden', !(phase === 'play' && !sensorLive));
-    $('btn-sweep').classList.toggle('hidden', phase !== 'sweep');
-  }
 
   function shakeScreen() {
     stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake');
@@ -314,10 +343,8 @@
       clearTimeout(sweepTimer);
       sweepTimer = setTimeout(() => {
         phase = 'sweep';
-        setBanner('이제 폰을 흔들어서 남은 액운 가루까지 탈탈 털어내세요!', '흔들기가 안 되면 화면을 쓱 쓸거나 아래 버튼을 누르세요');
-        updateActions();
+        setBanner('남은 액운 가루를 손가락으로 쓸어서 화면 밖으로 날려버리세요!', '쓱쓱 밀어서 멀리 날려 보내요 (폰을 흔들어도 가루가 털려요)');
       }, 900);
-      updateActions();
     }
   }
 
@@ -343,8 +370,6 @@
       release(.45); vib(70); shakeScreen();
     }
   }
-  $('btn-shake').onclick = onShake;
-  $('btn-sweep').onclick = () => { if (phase === 'sweep') { release(1); shakeScreen(); vib(80); } };
 
   let swipe = null;
   function pos(e) { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() }; }
@@ -368,21 +393,34 @@
       try { cv.setPointerCapture(e.pointerId); } catch (err) {}
     }
   });
+  function distToSeg(px, py, ax, ay, bx, by) {
+    const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+    let t = l2 ? ((px - ax) * dx + (py - ay) * dy) / l2 : 0;
+    t = Math.max(0, Math.min(1, t));
+    return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+  }
+  // 손가락이 지나간 자리의 가루를 진행 방향으로 날려 보냄 (화면 밖으로 사라질 때까지 날아감)
   cv.addEventListener('pointermove', e => {
     if (!swipe) return;
-    const p = pos(e); swipe.push(p);
-    // 쓸어내는 동안 실시간으로 조금씩 털어내기
-    const a = swipe[Math.max(0, swipe.length - 4)];
-    const sp = Math.hypot(p.x - a.x, p.y - a.y) / Math.max(1, (p.t - a.t) / 1000);
-    if (sp > 900) { release(.12); }
+    const p = pos(e), prev = swipe[swipe.length - 1];
+    swipe.push(p); if (swipe.length > 6) swipe.shift();
+    const dx = p.x - prev.x, dy = p.y - prev.y, dist = Math.hypot(dx, dy);
+    if (dist < 2) return;
+    const sp = dist / Math.max(.008, (p.t - prev.t) / 1000);
+    const nx = dx / dist, ny = dy / dist, R = Math.max(64, Math.min(W, H) * .16);
+    let n = 0;
+    for (const d of debris) {
+      if (d.fling) continue;
+      if (distToSeg(d.x, d.y, prev.x, prev.y, p.x, p.y) < R) {
+        const power = Math.max(sp * .9, 1000);
+        d.fling = true; d.resting = false;
+        d.vx = nx * power + rnd(-140, 140); d.vy = ny * power + rnd(-140, 140); d.vr = rnd(-14, 14);
+        n++;
+      }
+    }
+    if (n) vib(8);
   });
-  function endSwipe() {
-    if (!swipe) return;
-    const a = swipe[0], b = swipe[swipe.length - 1];
-    const dist = Math.hypot(b.x - a.x, b.y - a.y), dt = Math.max(16, b.t - a.t) / 1000;
-    if (dist > 90 && dist / dt > 500) { release(1); shakeScreen(); vib(60); }
-    swipe = null;
-  }
+  function endSwipe() { swipe = null; }
   cv.addEventListener('pointerup', endSwipe);
   cv.addEventListener('pointercancel', endSwipe);
 
@@ -401,6 +439,11 @@
 
     for (let i = debris.length - 1; i >= 0; i--) {
       const p = debris[i];
+      if (p.fling) {   // 쓸려 날아가는 중: 중력/바닥 없이 직진 → 화면 밖이면 제거
+        p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+        if (p.x < -80 || p.x > W + 80 || p.y < -80 || p.y > H + 80) debris.splice(i, 1);
+        continue;
+      }
       if (p.resting) continue;
       p.vy += GRAV * dt;
       p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
@@ -420,11 +463,6 @@
 
     // 하단 파편들 중 이미 쌓여 있는데 relase로 풀린 것도 자연스럽게 떨어지도록 resting 해제는 release()가 처리
     if (phase === 'sweep' && debris.length === 0) finish();
-
-    const left = clouds.filter(c => c.hp > 0).length;
-    $('hud').textContent = phase === 'play' || phase === 'sweep-wait'
-      ? '남은 액운 덩어리 ' + left + ' / ' + total
-      : (phase === 'sweep' ? '남은 액운 가루 ' + debris.length : '');
   }
 
   function cloudPath(c, w) {
@@ -455,16 +493,10 @@
       ctx.beginPath(); pts.forEach((q, k) => k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke();
     }
     // label
-    ctx.font = '900 ' + c.fs + 'px "Noto Sans KR", sans-serif';
+    ctx.font = '900 ' + c.fs + 'px "Pretendard Variable", Pretendard, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = 4; ctx.strokeStyle = '#0b0b12'; ctx.strokeText(c.text, 0, c.w * .02, c.w * .8);
     ctx.fillStyle = '#fff'; ctx.fillText(c.text, 0, c.w * .02, c.w * .8);
-    // HP pips
-    for (let i = 0; i < MAX_HP; i++) {
-      ctx.fillStyle = i < c.hp ? '#D9F950' : 'rgba(255,255,255,.18)';
-      ctx.strokeStyle = '#0b0b12'; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc((i - 2) * 14, c.w * .36, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    }
     ctx.restore();
   }
 
@@ -491,25 +523,45 @@
   }
 
   /* ============ ENDING ============ */
-  const LUCKS = [
+  const LUCKS = [   // 부적 하단 멘트: 랜덤 1개
     '액운은 모두 떠났어요.\n이제 들어올 복만 남았어요!',
-    '털어낸 만큼 가벼워진 마음으로\n새해를 맞이해요 🌅',
+    '털어낸 만큼 가벼워진 마음으로\n새해를 맞이해요',
     '2027년, 하는 일마다\n술술 풀리는 한 해가 될 거예요',
-    '올해 고생한 나,\n새해엔 좋은 일만 가득하길!'
+    '올해 고생한 나,\n새해엔 좋은 일만 가득하길!',
+    '네잎클로버처럼 귀한 행운이\n내년엔 자주 찾아올 거예요'
   ];
+  let endTimers = [];
+  function later(fn, ms) { endTimers.push(setTimeout(fn, ms)); }
+  function clearEnd() { endTimers.forEach(clearTimeout); endTimers = []; }
+
+  function showResult() {
+    clearEnd();
+    running = false;
+    $('clover').classList.remove('show'); $('clover').classList.add('out');
+    $('result').classList.add('show');
+    setBanner('', '');
+  }
 
   function finish() {
     if (phase === 'ending') return;
     phase = 'ending';
     clearTimeout(sweepTimer);
-    updateActions();
     setBanner('✨ 액운이 모두 사라졌어요!', '');
     $('hud').textContent = '';
     vib([100, 50, 100]);
-    stage.classList.add('dawn');
-    buildCard();
-    setTimeout(() => { running = false; $('result').classList.add('show'); setBanner('', ''); }, 2600);
+    stage.classList.add('dawn');                       // 1) 새해 아침 햇살
+    const fontTxt = keywords.join('') + '새해 행운 부적 액운 소멸 인증서' + LUCKS.join('');
+    Promise.all([900, 700, 800].map(w => document.fonts.load(w + ' 40px "Pretendard Variable"', fontTxt))).catch(() => {}).then(buildCard);
+    later(() => { $('flash').classList.add('on'); }, 600);    // 2) 밝은 기운이 번지고
+    later(() => {                                              // 3) 황금빛 네잎클로버
+      $('clover').classList.add('show');
+      setBanner('🍀 행운이 찾아왔어요!', '');
+      vib([40, 40, 40]);
+    }, 1000);
+    later(() => { $('clover').classList.remove('show'); $('clover').classList.add('out'); }, 2300);
+    later(showResult, 3000);                                   // 4) 새해 행운 부적
   }
+  stage.addEventListener('pointerdown', () => { if (phase === 'ending' && endTimers.length) showResult(); });  // 탭하면 건너뛰기
 
   let cardCanvas = null;
   function wrapText(c, text, x, y, maxW, lh) {
@@ -517,53 +569,64 @@
     lines.forEach(line => { c.fillText(line, x, y, maxW); y += lh; });
     return y;
   }
+  const LEAF = new Path2D('M0 0 C -46 -22 -62 -74 -34 -92 C -18 -102 -4 -92 0 -76 C 4 -92 18 -102 34 -92 C 62 -74 46 -22 0 0 Z');
+  function drawClover(x, cx, cy, sc) {
+    x.save(); x.translate(cx, cy); x.scale(sc, sc);
+    x.lineJoin = 'round'; x.lineCap = 'round';
+    x.beginPath(); x.moveTo(0, 0); x.bezierCurveTo(6, 50, -6, 90, 12, 130);
+    x.strokeStyle = '#161616'; x.lineWidth = 12; x.stroke();
+    x.strokeStyle = '#C98A00'; x.lineWidth = 6; x.stroke();
+    [45, 135, 225, 315].forEach(a => {
+      x.save(); x.rotate(a * Math.PI / 180);
+      const g = x.createLinearGradient(-60, -100, 60, 0);
+      g.addColorStop(0, '#FFF3B0'); g.addColorStop(.5, '#FFD54A'); g.addColorStop(1, '#E0A100');
+      x.fillStyle = g; x.fill(LEAF);
+      x.lineWidth = 5; x.strokeStyle = '#161616'; x.stroke(LEAF);
+      x.beginPath(); x.moveTo(0, -8); x.lineTo(0, -66); x.strokeStyle = 'rgba(255,255,255,.6)'; x.lineWidth = 3; x.stroke();
+      x.restore();
+    });
+    x.restore();
+  }
+
   function buildCard() {
-    const cw = 720, ch = 1120;
+    const cw = 720, ch = 1120, F = '"Pretendard Variable", Pretendard, sans-serif';
     const c = document.createElement('canvas'); c.width = cw; c.height = ch;
     const x = c.getContext('2d');
     const g = x.createLinearGradient(0, 0, 0, ch);
     g.addColorStop(0, '#FFE9A8'); g.addColorStop(.45, '#FFF4DC'); g.addColorStop(1, '#FFD6E6');
     x.fillStyle = g; x.fillRect(0, 0, cw, ch);
-    // 햇살
-    x.save(); x.translate(cw / 2, 300); x.globalAlpha = .22;
+    // 햇살 + 황금빛 후광
+    x.save(); x.translate(cw / 2, 250); x.globalAlpha = .22;
     for (let i = 0; i < 16; i++) { x.rotate(Math.PI / 8); x.fillStyle = '#FFD04A'; x.beginPath(); x.moveTo(0, 0); x.lineTo(-30, -520); x.lineTo(30, -520); x.closePath(); x.fill(); }
     x.restore();
+    const glow = x.createRadialGradient(cw / 2, 250, 10, cw / 2, 250, 230);
+    glow.addColorStop(0, 'rgba(255,244,180,.95)'); glow.addColorStop(1, 'rgba(255,244,180,0)');
+    x.fillStyle = glow; x.fillRect(0, 0, cw, 520);
     // 테두리
     x.lineWidth = 10; x.strokeStyle = '#161616'; x.strokeRect(28, 28, cw - 56, ch - 56);
     x.lineWidth = 3; x.strokeRect(46, 46, cw - 92, ch - 92);
 
+    drawClover(x, cw / 2, 255, 1.2);
+
     x.textAlign = 'center'; x.fillStyle = '#161616';
-    x.font = '700 28px "IBM Plex Mono", monospace'; x.fillText('2027  NEW YEAR  CHARM', cw / 2, 110);
-    // 福 원형
-    x.fillStyle = '#FF4D8D'; x.strokeStyle = '#161616'; x.lineWidth = 8;
-    x.beginPath(); x.arc(cw / 2, 290, 140, 0, Math.PI * 2); x.fill(); x.stroke();
-    x.fillStyle = '#FFF4DC'; x.font = '900 190px "Noto Sans KR", sans-serif'; x.textBaseline = 'middle'; x.fillText('福', cw / 2, 298);
-    x.textBaseline = 'alphabetic';
+    x.font = '900 56px ' + F; x.fillText('새해 행운 부적', cw / 2, 515);
+    x.font = '700 24px ' + F; x.fillStyle = '#555';
+    x.fillText('— 액운 소멸 인증서 —', cw / 2, 558);
 
-    x.fillStyle = '#161616'; x.font = '900 54px "Noto Sans KR", sans-serif';
-    x.fillText('새해 행운 부적', cw / 2, 520);
-    x.font = '700 24px "Noto Sans KR", sans-serif'; x.fillStyle = '#555';
-    x.fillText('— 액운 소멸 인증서 —', cw / 2, 562);
-
-    // 소멸된 액운 목록
-    let y = 630;
-    x.textAlign = 'center';
+    // 털어낸 액운 (취소선)
+    let y = 635;
     keywords.forEach(k => {
-      x.font = '900 36px "Noto Sans KR", sans-serif';
-      const w = Math.min(x.measureText(k).width, 300);
-      x.fillStyle = '#161616'; x.fillText(k, cw / 2 - 70, y, 300);
-      x.fillStyle = '#FF4D8D'; x.fillRect(cw / 2 - 70 - w / 2 - 6, y - 14, w + 12, 6);
-      x.font = '900 26px "Noto Sans KR", sans-serif'; x.fillStyle = '#161616';
-      x.fillText('→ 소멸 ✓', cw / 2 + 150, y - 2);
+      x.font = '900 38px ' + F;
+      const w = Math.min(x.measureText(k).width, 420);
+      x.fillStyle = '#161616'; x.fillText(k, cw / 2, y, 420);
+      x.strokeStyle = '#FF4D8D'; x.lineWidth = 7; x.lineCap = 'round';
+      x.beginPath(); x.moveTo(cw / 2 - w / 2 - 10, y - 17); x.lineTo(cw / 2 + w / 2 + 10, y - 17); x.stroke();
       y += 62;
     });
 
-    x.fillStyle = '#161616'; x.font = '800 30px "Noto Sans KR", sans-serif';
-    wrapText(x, pick(LUCKS), cw / 2, Math.max(y + 50, 880), 600, 46);
-
-    const d = new Date();
-    x.font = '700 22px "IBM Plex Mono", monospace'; x.fillStyle = '#555';
-    x.fillText('2026 RECAP · ' + d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0'), cw / 2, ch - 80);
+    // 하단 랜덤 멘트
+    x.fillStyle = '#161616'; x.font = '800 32px ' + F;
+    wrapText(x, pick(LUCKS), cw / 2, Math.max(y + 40, 900), 600, 48);
 
     cardCanvas = c;
     $('card-img').src = c.toDataURL('image/png');
@@ -573,7 +636,7 @@
     if (!cardCanvas) return;
     cardCanvas.toBlob(async blob => {
       if (!blob) return toast('이미지 생성에 실패했어요');
-      const file = new File([blob], '2027-new-year-charm.png', { type: 'image/png' });
+      const file = new File([blob], 'lucky-charm.png', { type: 'image/png' });
       try {
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({ files: [file], title: '새해 행운 부적' });
@@ -581,7 +644,7 @@
         }
       } catch (e) { if (e && e.name === 'AbortError') return; }
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = '2027-new-year-charm.png';
+      const a = document.createElement('a'); a.href = url; a.download = 'lucky-charm.png';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
       toast('저장됐어요! 안 보이면 부적을 길게 눌러 저장하세요');
@@ -589,8 +652,9 @@
   };
 
   $('btn-again').onclick = () => {
-    running = false; phase = 'setup'; clearTimeout(sweepTimer);
+    running = false; phase = 'setup'; clearTimeout(sweepTimer); clearEnd();
     stage.classList.remove('dawn'); $('result').classList.remove('show');
+    $('flash').classList.remove('on'); $('clover').classList.remove('show', 'out');
     $('play').classList.add('hidden'); $('setup').classList.remove('hidden');
     clouds = []; debris = []; renderSetup();
   };

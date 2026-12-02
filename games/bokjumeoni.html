@@ -6,7 +6,8 @@
   <title>서로 복주머니 주고받기 — 2026 RECAP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="stylesheet" href="common.css" />
   <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -418,7 +419,7 @@
     ctx.beginPath(); ctx.moveTo(-s * .6, -s * .18); ctx.lineTo(s * .6, -s * .18); ctx.stroke();
     ctx.beginPath(); ctx.arc(0, -s * .18, s * .13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     // 福
-    ctx.font = '900 ' + Math.round(s * .72) + 'px "Noto Sans KR", sans-serif';
+    ctx.font = '900 ' + Math.round(s * .72) + 'px "Pretendard Variable", Pretendard, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = 4; ctx.strokeStyle = '#161616'; ctx.strokeText('福', 0, s * .42);
     ctx.fillStyle = '#D9F950'; ctx.fillText('福', 0, s * .42);

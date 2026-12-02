@@ -8,12 +8,12 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; }
 body {
-  font-family: 'Noto Sans KR', sans-serif;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', sans-serif;
   background: var(--paper);
   color: var(--ink);
   overflow-x: hidden;
 }
-.mono { font-family: 'IBM Plex Mono', 'Noto Sans KR', monospace; }
+.mono { font-family: 'IBM Plex Mono', 'Pretendard Variable', monospace; }
 .hidden { display: none !important; }
 
 .neo-box {
