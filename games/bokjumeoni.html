@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>서로 복주머니 주고받기 — 2026 RECAP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="common.css" />
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    body { background-image: linear-gradient(to right, rgba(22,22,22,.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(22,22,22,.045) 1px, transparent 1px); background-size: 22px 22px; }
+    #stage { position: relative; height: calc(100dvh - 49px); overflow: hidden; touch-action: none; }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+    #counter { position: absolute; top: 10px; left: 12px; font-size: 11px; font-weight: 900; z-index: 3; }
+    #hint { position: absolute; left: 0; right: 0; text-align: center; font-weight: 900; font-size: 13px; pointer-events: none; z-index: 3; }
+    #compose { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 4; padding: 12px; }
+    #compose textarea { resize: none; height: 54px; }
+    #qr { display: inline-block; padding: 8px; background: #fff; border: 2px solid var(--ink); border-radius: 10px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .msg-card { background: var(--pink-soft); border: 2px solid var(--ink); border-radius: 12px; padding: 16px; font-weight: 800; font-size: 17px; line-height: 1.6; white-space: pre-wrap; word-break: keep-all; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <a href="../index.html">🏠 홈</a>
+    <span class="tag mono">GAME 1 · 복주머니</span>
+    <span class="row" style="gap:6px;align-items:center">
+      <span id="status" class="pill">연결 전</span>
+      <button id="btn-end" class="chip hidden" type="button">마치기</button>
+    </span>
+  </div>
+
+  <!-- LOBBY -->
+  <section id="lobby" class="wrap">
+    <div class="neo-box" style="padding:20px">
+      <span class="tag mono">2 PLAYERS · REALTIME</span>
+      <h1 style="font-size:26px;line-height:1.3;margin:12px 0 6px;font-weight:900">서로 <span style="background:linear-gradient(180deg,transparent 55%,#FFB8D2 55%)">복주머니</span><br>주고받기 🧧</h1>
+      <p style="font-size:13px;color:#555;line-height:1.7;margin:0 0 14px">덕담을 담아 위로 휙 던지면 상대 폰 위에서 복주머니가 떨어져요. 받은 사람은 열어보고 답례를 던져 보낼 수 있어요.</p>
+
+      <div id="kakao-warn" class="hidden" style="background:var(--pink-soft);border:2px solid var(--ink);border-radius:10px;padding:10px;font-size:12px;font-weight:800;margin-bottom:12px">
+        ⚠️ 카카오톡 인앱 브라우저에서는 연결이 불안정할 수 있어요. 메뉴(⋯)에서 <b>다른 브라우저로 열기</b>를 권장해요.
+      </div>
+
+      <label style="font-size:12px;font-weight:900">내 닉네임</label>
+      <input id="nick" class="input" maxlength="10" placeholder="예: 복돌이" style="margin:6px 0 14px" />
+
+      <div id="lobby-create">
+        <button id="btn-create" class="neo-btn dark" style="width:100%;font-size:16px;padding:14px">🧧 방 만들기</button>
+      </div>
+
+      <div id="lobby-join" class="hidden">
+        <div style="font-size:13px;font-weight:800;margin-bottom:10px">💌 친구가 복주머니 방에 초대했어요!</div>
+        <button id="btn-join" class="neo-btn pink" style="width:100%;font-size:16px;padding:14px">방에 들어가기</button>
+      </div>
+
+      <div id="share-box" class="hidden" style="margin-top:6px;text-align:center">
+        <div style="font-size:13px;font-weight:900;margin-bottom:10px">친구에게 링크를 보내거나 QR을 보여주세요</div>
+        <div id="qr"></div>
+        <input id="share-url" class="input" readonly style="margin-top:12px;font-size:11px" />
+        <div class="row" style="margin-top:10px;justify-content:center">
+          <button id="btn-copy" class="neo-btn lime">🔗 링크 복사</button>
+          <button id="btn-share" class="neo-btn soft hidden">📤 공유하기</button>
+        </div>
+        <div style="margin-top:12px;font-size:12px;font-weight:800;color:#555">⏳ 친구가 들어오면 자동으로 시작돼요<br>(링크를 보내러 앱을 나갔다 와도 방은 유지돼요)</div>
+      </div>
+    </div>
+
+    <div class="game-nav">
+      <a class="neo-btn lime" href="aeun.html">💥 액운 없애기 게임 하러 가기</a>
+      <a class="neo-btn soft" href="../index.html?go=recap">📝 나의 2026 연말결산 하기</a>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="hidden">
+    <div id="stage">
+      <div id="counter" class="mono">보낸 0 · 받은 0</div>
+      <canvas id="cv"></canvas>
+      <div id="hint"></div>
+      <div id="compose" class="neo-box hidden">
+        <textarea id="msg" class="input" maxlength="40" placeholder="복주머니에 담을 덕담을 적어주세요 (40자)"></textarea>
+        <div class="row" style="margin-top:8px">
+          <button id="btn-random" class="neo-btn lime" style="padding:7px 10px;font-size:12px">🎲 랜덤 덕담/운세</button>
+          <span id="chips" class="row" style="gap:6px"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OPENED MESSAGE -->
+  <div id="open-modal" class="modal hidden">
+    <div class="neo-box" style="width:100%;max-width:420px;padding:20px">
+      <span class="tag mono" id="open-from">FROM</span>
+      <div class="msg-card" id="open-msg" style="margin:14px 0"></div>
+      <button id="btn-reply" class="neo-btn pink" style="width:100%;font-size:15px;padding:13px">🧧 답례 덕담 담아 던지기</button>
+      <button id="btn-keep" class="neo-btn" style="width:100%;margin-top:10px">조금 더 보기</button>
+    </div>
+  </div>
+
+  <!-- END -->
+  <div id="end-modal" class="modal hidden">
+    <div class="neo-box" style="width:100%;max-width:420px;padding:20px">
+      <span class="tag mono">THE END</span>
+      <h2 style="font-size:22px;margin:12px 0 4px;font-weight:900">복 많이 주고받았어요 🧧</h2>
+      <p id="end-stats" style="font-size:13px;font-weight:800;color:#555;margin:0"></p>
+      <div class="game-nav">
+        <a class="neo-btn lime" href="aeun.html">💥 액운 없애기 게임 해보기</a>
+        <a class="neo-btn soft" href="../index.html?go=recap">📝 나의 2026 연말결산 하기</a>
+        <a class="neo-btn" href="../index.html">🏠 홈으로</a>
+        <button id="btn-continue" class="neo-btn dark">계속 주고받기</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- helpers ---------- */
+  const $ = id => document.getElementById(id);
+  const ICE = { iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:global.stun.twilio.com:3478' }
+  ] };
+  const BLESSINGS = [
+    '올해도 수고 많았어요. 새해엔 더 많이 웃기로 해요 🍀',
+    '새해 복 많이 받아요! 하는 일마다 술술 풀리길 🧧',
+    '내년엔 통장도 마음도 두둑하길 💰',
+    '올해의 나쁜 일은 여기까지! 좋은 일만 가득하길 ✨',
+    '건강이 최고예요. 잘 먹고 잘 자는 한 해 되기!',
+    '고마웠던 일이 참 많은 한 해였어요. 내년에도 잘 부탁해요 🙏',
+    '[2027 운세] 뜻밖의 좋은 소식이 문을 두드려요 🍀',
+    '[2027 운세] 미뤄둔 일을 시작하면 행운이 따라와요 ⭐',
+    '[2027 운세] 귀인을 만나는 해, 연락 먼저 해보세요 📞',
+    '[2027 운세] 웃을 일이 점점 늘어나요 😆',
+    '[2027 운세] 작은 도전이 큰 열매로 돌아와요 🍊'
+  ];
+  const rnd = a => a[Math.floor(Math.random() * a.length)];
+  function toast(t, ms) {
+    const el = $('toast'); el.textContent = t; el.classList.remove('hidden');
+    clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add('hidden'), ms || 2400);
+  }
+  function setStatus(text, cls) { const s = $('status'); s.textContent = text; s.className = 'pill ' + (cls || ''); }
+
+  /* ---------- session / role ---------- */
+  const params = new URLSearchParams(location.search);
+  const urlRoom = params.get('room');
+  const SS = {
+    get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+    set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  };
+  let role = null;           // 'host' | 'guest'
+  let roomId = null;
+  let myNick = SS.get('bjm_nick') || '';
+  let peerNick = '상대';
+  let peer = null, conn = null;
+  let retries = 0, retryTimer = null, pongTimer = null;
+  let outbox = [];
+  let sentCount = 0, recvCount = 0;
+  let inGame = false;
+
+  if (/KAKAOTALK/i.test(navigator.userAgent)) $('kakao-warn').classList.remove('hidden');
+  $('nick').value = myNick;
+
+  /* ---------- lobby ---------- */
+  function readNick() {
+    myNick = $('nick').value.trim() || ('친구' + Math.floor(Math.random() * 90 + 10));
+    SS.set('bjm_nick', myNick);
+  }
+  function makeRoomId() { return 'r26bjm-' + Math.random().toString(36).slice(2, 8); }
+
+  function showShare() {
+    const url = location.origin + location.pathname + '?room=' + roomId;
+    $('share-box').classList.remove('hidden');
+    $('lobby-create').classList.add('hidden');
+    $('share-url').value = url;
+    $('qr').innerHTML = '';
+    try { new QRCode($('qr'), { text: url, width: 168, height: 168, colorDark: '#161616', colorLight: '#ffffff' }); }
+    catch (e) { $('qr').textContent = 'QR 생성 실패 — 링크를 복사해 주세요'; }
+    if (navigator.share) $('btn-share').classList.remove('hidden');
+    // 새로고침/앱 복귀 시에도 같은 방으로 복구되도록 주소에 방 ID 유지
+    try { history.replaceState(null, '', '?room=' + roomId); } catch (e) {}
+  }
+
+  $('btn-create').onclick = () => {
+    if (typeof Peer === 'undefined') return toast('연결 라이브러리를 불러오지 못했어요. 새로고침해 주세요.');
+    readNick();
+    role = 'host'; roomId = makeRoomId();
+    SS.set('bjm_role', 'host'); SS.set('bjm_room', roomId);
+    showShare();
+    openPeer(roomId);
+  };
+  $('btn-join').onclick = () => {
+    if (typeof Peer === 'undefined') return toast('연결 라이브러리를 불러오지 못했어요. 새로고침해 주세요.');
+    readNick();
+    role = 'guest'; roomId = urlRoom;
+    SS.set('bjm_role', 'guest'); SS.set('bjm_room', roomId);
+    setStatus('연결 중…', '');
+    openPeer();
+  };
+  $('btn-copy').onclick = async () => {
+    const url = $('share-url').value;
+    try { await navigator.clipboard.writeText(url); toast('🔗 링크가 복사됐어요!'); }
+    catch (e) { $('share-url').select(); toast('링크를 길게 눌러 복사해 주세요'); }
+  };
+  $('btn-share').onclick = () => {
+    navigator.share({ title: '복주머니 주고받기', text: '나랑 복주머니 주고받자! 🧧', url: $('share-url').value }).catch(() => {});
+  };
+
+  /* ---------- PeerJS ---------- */
+  function destroyPeer() {
+    if (conn) { try { conn.close(); } catch (e) {} conn = null; }
+    if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+  }
+
+  function openPeer(id) {
+    destroyPeer();
+    setStatus(role === 'host' ? '방 여는 중…' : '연결 중…', '');
+    peer = new Peer(id, { config: ICE, debug: 0 });
+    peer.on('open', () => {
+      if (role === 'guest') connectToHost();
+      else setStatus('상대 대기 중', '');
+    });
+    peer.on('connection', c => { if (role === 'host') attach(c); });
+    peer.on('disconnected', () => { if (peer && !peer.destroyed) { try { peer.reconnect(); } catch (e) {} } });
+    peer.on('error', err => {
+      if (err.type === 'unavailable-id' || err.type === 'peer-unavailable' || err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error' || err.type === 'socket-closed') {
+        setStatus('재연결 중…', 'bad');
+        scheduleReconnect(true);
+      } else {
+        console.warn('peer error', err);
+        toast('연결 오류: ' + err.type);
+      }
+    });
+  }
+
+  function connectToHost() {
+    if (!peer || !roomId) return;
+    attach(peer.connect(roomId, { reliable: true, metadata: { nick: myNick } }));
+  }
+
+  function attach(c) {
+    if (conn && conn !== c) { try { conn.close(); } catch (e) {} }
+    conn = c;
+    const onOpen = () => {
+      retries = 0; clearTimeout(retryTimer);
+      setStatus('연결됨 ✓', 'ok');
+      safeSend({ type: 'hello', nick: myNick });
+      flushOutbox();
+      if (!inGame) enterGame();
+    };
+    c.on('open', onOpen);
+    if (c.open) onOpen();
+    c.on('data', onData);
+    c.on('close', () => { if (conn === c) { conn = null; setStatus('끊김', 'bad'); scheduleReconnect(false); } });
+    c.on('error', () => { if (conn === c) { setStatus('끊김', 'bad'); scheduleReconnect(false); } });
+  }
+
+  function safeSend(obj) {
+    if (conn && conn.open) { try { conn.send(obj); return true; } catch (e) {} }
+    return false;
+  }
+  function flushOutbox() {
+    while (outbox.length && conn && conn.open) { if (!safeSend(outbox[0])) break; outbox.shift(); }
+  }
+
+  function scheduleReconnect(forceNewPeer) {
+    if (!role || !roomId) return;
+    clearTimeout(retryTimer);
+    const delay = Math.min(1000 * Math.pow(2, retries), 8000);
+    retries++;
+    retryTimer = setTimeout(() => reconnectNow(forceNewPeer), delay);
+  }
+
+  function reconnectNow(forceNewPeer) {
+    if (!role || !roomId) return;
+    if (conn && conn.open) return;
+    if (role === 'host') {
+      if (forceNewPeer || !peer || peer.destroyed) openPeer(roomId);
+      else if (peer.disconnected) { try { peer.reconnect(); } catch (e) { openPeer(roomId); } }
+      // else: 호스트는 게스트가 다시 들어오길 기다림
+    } else {
+      if (forceNewPeer || !peer || peer.destroyed || peer.disconnected) openPeer();
+      else connectToHost();
+    }
+    // 다음 시도 예약 (연결되면 retries 초기화되며 무시됨)
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(() => { if (!(conn && conn.open)) scheduleReconnect(false); }, 4000);
+  }
+
+  // 카톡 등으로 나갔다 돌아올 때 자동 재연결
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || !role) return;
+    if (conn && conn.open) {
+      // 겉보기엔 열려 있어도 죽은 연결일 수 있어 ping 확인
+      safeSend({ type: 'ping' });
+      clearTimeout(pongTimer);
+      pongTimer = setTimeout(() => {
+        setStatus('재연결 중…', 'bad');
+        if (conn) { try { conn.close(); } catch (e) {} conn = null; }
+        retries = 0; reconnectNow(true);
+      }, 2500);
+    } else {
+      setStatus('재연결 중…', 'bad');
+      retries = 0; reconnectNow(false);
+    }
+  });
+  window.addEventListener('online', () => { if (role && !(conn && conn.open)) { retries = 0; reconnectNow(true); } });
+
+  function onData(d) {
+    if (!d || !d.type) return;
+    if (d.type === 'ping') return safeSend({ type: 'pong' });
+    if (d.type === 'pong') { clearTimeout(pongTimer); return; }
+    if (d.type === 'hello') { peerNick = String(d.nick || '상대').slice(0, 10); return; }
+    if (d.type === 'pouch') return receivePouch(d);
+  }
+
+  /* ---------- game: canvas ---------- */
+  const cv = $('cv'), ctx = cv.getContext('2d');
+  let W = 0, H = 0, DPR = 1, S = 50;
+  let mode = 'idle';   // compose | flying | idle | falling | landed
+  let pouch = null;
+  let drag = null;
+  let samples = [];
+  let lastT = 0;
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    const r = $('stage').getBoundingClientRect();
+    W = r.width; H = r.height;
+    cv.width = W * DPR; cv.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    S = Math.max(40, Math.min(66, Math.min(W, H) * 0.13));
+    if (pouch && mode === 'compose' && !drag) { pouch.x = W / 2; pouch.y = homeY(); }
+  }
+  window.addEventListener('resize', resize);
+
+  function homeY() {
+    const c = $('compose');
+    const top = c.classList.contains('hidden') ? H : c.offsetTop;
+    return Math.max(H * 0.34, top - S * 1.9);
+  }
+
+  function newPouch() {
+    return { x: W / 2, y: homeY(), vx: 0, vy: 0, rot: 0, vr: 0, msg: '', from: myNick };
+  }
+
+  function setHint(t, y) {
+    const h = $('hint'); h.textContent = t || '';
+    if (typeof y === 'number') h.style.top = y + 'px';
+  }
+
+  function updateCounter() { $('counter').textContent = '보낸 ' + sentCount + ' · 받은 ' + recvCount; }
+
+  function enterCompose() {
+    mode = 'compose';
+    $('compose').classList.remove('hidden');
+    $('msg').value = '';
+    renderChips();
+    resize();
+    pouch = newPouch();
+    setHint('↑ 복주머니를 위로 휙 던져 보내세요', Math.max(8, pouch.y - S * 2.1));
+  }
+
+  function enterGame() {
+    inGame = true;
+    $('lobby').classList.add('hidden');
+    $('game').classList.remove('hidden');
+    $('btn-end').classList.remove('hidden');
+    resize();
+    updateCounter();
+    enterCompose();
+    toast('🎉 연결됐어요! 덕담을 담아 던져 보세요');
+    lastT = performance.now();
+    requestAnimationFrame(loop);
+  }
+
+  function renderChips() {
+    const box = $('chips'); box.innerHTML = '';
+    BLESSINGS.slice().sort(() => Math.random() - .5).slice(0, 3).forEach(t => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip';
+      b.textContent = t.length > 12 ? t.slice(0, 12) + '…' : t;
+      b.onclick = () => { $('msg').value = t.slice(0, 40); };
+      box.appendChild(b);
+    });
+  }
+  $('btn-random').onclick = () => { $('msg').value = rnd(BLESSINGS).slice(0, 40); };
+
+  /* ---------- drawing ---------- */
+  function drawPouch(x, y, s, rot) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+    ctx.lineWidth = 3; ctx.strokeStyle = '#161616'; ctx.lineJoin = 'round';
+    // body
+    ctx.fillStyle = '#FF4D8D';
+    ctx.beginPath();
+    ctx.moveTo(-s * .55, -s * .2);
+    ctx.bezierCurveTo(-s * 1.1, s * .3, -s * .8, s * .95, 0, s * .95);
+    ctx.bezierCurveTo(s * .8, s * .95, s * 1.1, s * .3, s * .55, -s * .2);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // ruffle
+    ctx.fillStyle = '#FFB8D2';
+    ctx.beginPath();
+    ctx.moveTo(-s * .6, -s * .18);
+    ctx.quadraticCurveTo(-s * .8, -s * .7, -s * .35, -s * .55);
+    ctx.quadraticCurveTo(-s * .15, -s * .85, 0, -s * .55);
+    ctx.quadraticCurveTo(s * .15, -s * .85, s * .35, -s * .55);
+    ctx.quadraticCurveTo(s * .8, -s * .7, s * .6, -s * .18);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // string + knot
+    ctx.strokeStyle = '#161616'; ctx.fillStyle = '#D9F950';
+    ctx.beginPath(); ctx.moveTo(-s * .6, -s * .18); ctx.lineTo(s * .6, -s * .18); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -s * .18, s * .13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // 福
+    ctx.font = '900 ' + Math.round(s * .72) + 'px "Noto Sans KR", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 4; ctx.strokeStyle = '#161616'; ctx.strokeText('福', 0, s * .42);
+    ctx.fillStyle = '#D9F950'; ctx.fillText('福', 0, s * .42);
+    ctx.restore();
+  }
+
+  function drawShadow(x, y, s) {
+    ctx.save(); ctx.fillStyle = 'rgba(22,22,22,.18)';
+    ctx.beginPath(); ctx.ellipse(x, y, s * .8, s * .16, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  }
+
+  /* ---------- physics ---------- */
+  const G_FACTOR = 2.1;     // gravity = H * G_FACTOR  (px/s²)
+  const REST = 0.55;
+
+  function floorY() { return H - S * 1.05; }
+
+  function update(dt) {
+    if (!pouch) return;
+    if (mode === 'compose') {
+      if (!drag) { // 복귀 스프링 + 둥실거림
+        const ty = homeY() + Math.sin(performance.now() / 420) * 3;
+        pouch.x += (W / 2 - pouch.x) * Math.min(1, dt * 12);
+        pouch.y += (ty - pouch.y) * Math.min(1, dt * 12);
+        pouch.rot += (Math.sin(performance.now() / 600) * .05 - pouch.rot) * Math.min(1, dt * 8);
+      }
+    } else if (mode === 'flying') {
+      pouch.x += pouch.vx * dt; pouch.y += pouch.vy * dt; pouch.rot += pouch.vr * dt;
+      if (pouch.x < S) { pouch.x = S; pouch.vx = Math.abs(pouch.vx); }
+      if (pouch.x > W - S) { pouch.x = W - S; pouch.vx = -Math.abs(pouch.vx); }
+      if (pouch.y < -S * 1.4) { launchSent(); }
+    } else if (mode === 'falling') {
+      const g = H * G_FACTOR;
+      pouch.vy += g * dt;
+      pouch.x += pouch.vx * dt; pouch.y += pouch.vy * dt; pouch.rot += pouch.vr * dt;
+      if (pouch.x < S) { pouch.x = S; pouch.vx = Math.abs(pouch.vx) * .6; }
+      if (pouch.x > W - S) { pouch.x = W - S; pouch.vx = -Math.abs(pouch.vx) * .6; }
+      const fy = floorY();
+      if (pouch.y > fy) {
+        pouch.y = fy;
+        if (Math.abs(pouch.vy) < H * .09) {
+          pouch.vy = 0;
+        } else {
+          pouch.vy = -pouch.vy * REST;
+          pouch.vx *= .82; pouch.vr *= .6;
+        }
+        if (pouch.vy === 0) pouch.vx *= .9;
+      }
+      if (pouch.vy === 0 && Math.abs(pouch.vx) < 12 && pouch.y >= fy - 0.5) {
+        pouch.vx = 0; mode = 'landed';
+        setHint('👆 복주머니를 터치해서 열어보세요!', Math.max(8, floorY() - S * 2.3));
+      }
+    } else if (mode === 'landed') {
+      pouch.rot += (0 - pouch.rot) * Math.min(1, dt * 8);
+      pouch.y = floorY() - Math.abs(Math.sin(performance.now() / 260)) * 6;
+    }
+  }
+
+  function render() {
+    ctx.clearRect(0, 0, W, H);
+    if (!pouch) return;
+    if (mode === 'landed' || mode === 'falling') drawShadow(pouch.x, floorY() + S * .98, S);
+    if (mode === 'compose') drawShadow(W / 2, homeY() + S * 1.0, S * .9);
+    drawPouch(pouch.x, pouch.y, S, pouch.rot);
+  }
+
+  function loop(t) {
+    const dt = Math.min(0.033, (t - lastT) / 1000); lastT = t;
+    update(dt); render();
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------- throwing ---------- */
+  function pointerPos(e) {
+    const r = cv.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() };
+  }
+
+  cv.addEventListener('pointerdown', e => {
+    const p = pointerPos(e);
+    if (mode === 'compose' && pouch && Math.hypot(p.x - pouch.x, p.y - pouch.y) < S * 1.5) {
+      cv.setPointerCapture(e.pointerId);
+      drag = { dx: pouch.x - p.x, dy: pouch.y - p.y };
+      samples = [p];
+      e.preventDefault();
+    } else if (mode === 'landed' && pouch && Math.hypot(p.x - pouch.x, p.y - pouch.y) < S * 1.5) {
+      openPouch();
+    }
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const p = pointerPos(e);
+    pouch.x = p.x + drag.dx; pouch.y = p.y + drag.dy;
+    samples.push(p);
+    while (samples.length > 2 && p.t - samples[0].t > 120) samples.shift();
+  });
+  function endDrag(e) {
+    if (!drag) return;
+    drag = null;
+    const a = samples[0], b = samples[samples.length - 1];
+    const dt = Math.max(16, b.t - a.t) / 1000;
+    let vx = (b.x - a.x) / dt, vy = (b.y - a.y) / dt;
+    const speed = Math.hypot(vx, vy);
+    if (!(vy < -350 && speed > 600) || samples.length < 2) {
+      toast('위로 더 힘차게 휙! ↑', 1600);
+      return;
+    }
+    if (!conn || !conn.open) { toast('아직 상대와 연결이 안 됐어요. 잠시만요!'); return; }
+    // 속도 상한 / 최소 상승속도 보정
+    const maxV = 3200;
+    if (speed > maxV) { vx *= maxV / speed; vy *= maxV / speed; }
+    vy = Math.min(vy, -650);
+    let msg = $('msg').value.trim();
+    if (!msg) { msg = rnd(BLESSINGS); toast('덕담이 비어 있어서 랜덤 덕담을 담았어요 🎲', 1800); }
+    pouch.vx = vx; pouch.vy = vy; pouch.vr = (vx / W) * 6 + 4;
+    pouch.msg = msg.slice(0, 40);
+    mode = 'flying';
+    $('compose').classList.add('hidden');
+    setHint('');
+  }
+  cv.addEventListener('pointerup', endDrag);
+  cv.addEventListener('pointercancel', endDrag);
+
+  function launchSent() {
+    const payload = {
+      type: 'pouch', from: myNick, msg: pouch.msg,
+      xn: Math.min(1, Math.max(0, pouch.x / W)),
+      vxn: pouch.vx / W, vyn: pouch.vy / H
+    };
+    if (!safeSend(payload)) { outbox.push(payload); toast('연결이 끊겨 있어요. 복구되면 자동으로 보낼게요 📡'); }
+    sentCount++; updateCounter();
+    pouch = null; mode = 'idle';
+    setHint('✨ 복주머니가 날아갔어요! 답례를 기다리는 중…', H * 0.4);
+    toast('🧧 복주머니를 보냈어요!');
+  }
+
+  function receivePouch(d) {
+    if (!inGame) return;
+    if (mode === 'flying' && pouch) launchSent();
+    recvCount++; updateCounter();
+    $('compose').classList.add('hidden');
+    $('open-modal').classList.add('hidden');
+    resize();
+    // 상대 화면 기준 좌우를 뒤집어서 "맞은편에서 날아오는" 느낌
+    const xn = typeof d.xn === 'number' ? d.xn : .5;
+    const vxn = typeof d.vxn === 'number' ? d.vxn : 0;
+    const vyn = typeof d.vyn === 'number' ? d.vyn : -1;
+    pouch = {
+      x: Math.min(W - S, Math.max(S, (1 - xn) * W)),
+      y: -S * 1.2,
+      vx: -vxn * W,
+      vy: Math.min(H * 2.6, Math.max(H * .5, Math.abs(vyn) * H)),
+      rot: 0, vr: (Math.random() - .5) * 8,
+      msg: String(d.msg || '').slice(0, 40),
+      from: String(d.from || peerNick || '상대').slice(0, 10)
+    };
+    peerNick = pouch.from;
+    mode = 'falling';
+    setHint('');
+    toast('🧧 ' + pouch.from + '님이 복주머니를 던졌어요!');
+    if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {}
+  }
+
+  function openPouch() {
+    $('open-from').textContent = 'FROM · ' + pouch.from;
+    $('open-msg').textContent = pouch.msg || '(빈 복주머니)';
+    $('open-modal').classList.remove('hidden');
+    if (navigator.vibrate) try { navigator.vibrate([20, 40, 20]); } catch (e) {}
+  }
+  $('btn-keep').onclick = () => $('open-modal').classList.add('hidden');
+  $('btn-reply').onclick = () => {
+    $('open-modal').classList.add('hidden');
+    enterCompose();
+    setTimeout(() => $('msg').focus(), 50);
+  };
+
+  /* ---------- end ---------- */
+  $('btn-end').onclick = () => {
+    $('end-stats').textContent = '보낸 복주머니 ' + sentCount + '개 · 받은 복주머니 ' + recvCount + '개';
+    $('end-modal').classList.remove('hidden');
+  };
+  $('btn-continue').onclick = () => $('end-modal').classList.add('hidden');
+
+  /* ---------- boot ---------- */
+  (function boot() {
+    if (urlRoom) {
+      // 호스트가 새로고침한 경우 자동 복구
+      if (SS.get('bjm_role') === 'host' && SS.get('bjm_room') === urlRoom) {
+        role = 'host'; roomId = urlRoom; readNick();
+        $('lobby-create').classList.add('hidden');
+        showShare(); openPeer(roomId);
+      } else {
+        $('lobby-create').classList.add('hidden');
+        $('lobby-join').classList.remove('hidden');
+      }
+    }
+  })();
+})();
+</script>
+</body>
+</html>

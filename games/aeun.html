@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>올해 쌓인 액운 없애기 — 2026 RECAP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="common.css" />
+  <style>
+    body { background-image: linear-gradient(to right, rgba(22,22,22,.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(22,22,22,.045) 1px, transparent 1px); background-size: 22px 22px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    #kw-list .chip { background: var(--ink); color: var(--lime); }
+
+    #play { position: relative; }
+    #stage {
+      position: relative; height: calc(100dvh - 49px); overflow: hidden; touch-action: none;
+      background: radial-gradient(ellipse at 50% 20%, #34344a 0%, #23232f 60%, #181822 100%);
+    }
+    #stage::before { /* 새해 아침 햇살 */
+      content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 2.4s ease;
+      background: linear-gradient(180deg, #FFE9A8 0%, #FFD0A0 38%, #FFB8D2 78%, #FFF4DC 100%);
+    }
+    #stage::after { /* 해 */
+      content: ''; position: absolute; left: 50%; bottom: -160px; width: 220px; height: 220px; margin-left: -110px; border-radius: 50%;
+      background: radial-gradient(circle, #FFFBE0 0%, #FFE27A 45%, rgba(255, 226, 122, 0) 72%);
+      opacity: 0; transition: bottom 2.6s ease, opacity 1.6s ease;
+    }
+    #stage.dawn::before { opacity: 1; }
+    #stage.dawn::after { opacity: 1; bottom: 38%; }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; z-index: 2; }
+    #hud { position: absolute; top: 10px; left: 0; right: 0; text-align: center; z-index: 3; pointer-events: none; color: #fff; font-weight: 900; font-size: 12px; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+    #banner { position: absolute; left: 14px; right: 14px; top: 44px; z-index: 3; pointer-events: none; text-align: center; color: #fff; font-weight: 900; font-size: 17px; line-height: 1.5; text-shadow: 0 2px 8px rgba(0,0,0,.7); }
+    #banner small { display: block; font-size: 12px; font-weight: 700; opacity: .85; margin-top: 4px; }
+    #actions { position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 4; display: flex; gap: 10px; justify-content: center; }
+    #stage.shake { animation: shake .22s linear; }
+    @keyframes shake {
+      0% { transform: translate(0, 0); } 20% { transform: translate(-5px, 3px); } 40% { transform: translate(5px, -3px); }
+      60% { transform: translate(-4px, -2px); } 80% { transform: translate(3px, 2px); } 100% { transform: translate(0, 0); }
+    }
+    #result { position: absolute; inset: 0; z-index: 10; overflow-y: auto; padding: 16px; background: rgba(255, 248, 231, .0); opacity: 0; pointer-events: none; transition: opacity .8s ease; }
+    #result.show { opacity: 1; pointer-events: auto; }
+    #card-img { width: 100%; max-width: 340px; display: block; margin: 0 auto; border: 3px solid var(--ink); border-radius: 14px; box-shadow: 5px 5px 0 var(--ink); background: #fff; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <a href="../index.html">🏠 홈</a>
+    <span class="tag mono">GAME 2 · 액운 없애기</span>
+    <span class="pill" id="sensor-pill">센서 확인 전</span>
+  </div>
+
+  <!-- SETUP -->
+  <section id="setup" class="wrap">
+    <div class="neo-box" style="padding:20px">
+      <span class="tag mono">SOLO · TAP &amp; SHAKE</span>
+      <h1 style="font-size:26px;line-height:1.3;margin:12px 0 6px;font-weight:900">올해 쌓인 <span style="background:linear-gradient(180deg,transparent 55%,#FFB8D2 55%)">액운</span>,<br>싹 털어내기 💥</h1>
+      <p style="font-size:13px;color:#555;line-height:1.7;margin:0 0 16px">털어버리고 싶은 올해의 액운을 <b>3~5개</b> 적어주세요. 먹구름을 5번씩 두드려 깨부수고, 폰을 흔들어 남은 가루까지 털어내면 새해 부적이 나와요.</p>
+
+      <label style="font-size:12px;font-weight:900">내가 털어낼 액운 (<span id="kw-count">0</span>/5)</label>
+      <div id="kw-list" class="row" style="margin:8px 0;min-height:34px"></div>
+      <div class="row" style="flex-wrap:nowrap">
+        <input id="kw-input" class="input" maxlength="8" placeholder="예: 야근 (8자 이내)" />
+        <button id="kw-add" class="neo-btn lime" style="white-space:nowrap">추가</button>
+      </div>
+
+      <div style="margin:16px 0 6px;font-size:12px;font-weight:900">추천 액운 뱃지 (눌러서 추가/해제)</div>
+      <div id="recs" class="row" style="gap:6px"></div>
+
+      <button id="btn-start" class="neo-btn dark" style="width:100%;font-size:16px;padding:14px;margin-top:20px" disabled>💥 액운 털어내기 시작</button>
+      <div id="start-note" style="font-size:11px;font-weight:700;color:#777;margin-top:8px;text-align:center">모바일에서는 시작 버튼을 누를 때 모션 센서 권한을 물어볼 수 있어요. 거절해도 터치만으로 끝까지 할 수 있어요.</div>
+    </div>
+
+    <div class="game-nav">
+      <a class="neo-btn lime" href="bokjumeoni.html">🧧 복주머니 주고받기 하러 가기</a>
+      <a class="neo-btn soft" href="../index.html?go=recap">📝 나의 2026 연말결산 하기</a>
+    </div>
+  </section>
+
+  <!-- PLAY -->
+  <section id="play" class="hidden">
+    <div id="stage">
+      <canvas id="cv"></canvas>
+      <div id="hud" class="mono"></div>
+      <div id="banner"></div>
+      <div id="actions">
+        <button id="btn-shake" class="neo-btn pink hidden">📳 전체 흔들기</button>
+        <button id="btn-sweep" class="neo-btn lime hidden">🧹 한 번에 쓸어내기</button>
+      </div>
+
+      <div id="result">
+        <div style="max-width:420px;margin:0 auto">
+          <div style="text-align:center;font-weight:900;font-size:15px;margin:6px 0 12px">🌅 새해 아침이 밝았어요! 액운 소멸 완료</div>
+          <img id="card-img" alt="새해 행운 부적" />
+          <div class="row" style="justify-content:center;margin-top:14px">
+            <button id="btn-save" class="neo-btn dark">⬇️ 이미지로 저장</button>
+            <button id="btn-again" class="neo-btn">🔁 다시 하기</button>
+          </div>
+          <div style="text-align:center;font-size:11px;font-weight:700;color:#555;margin-top:8px">저장이 안 되면 부적을 길게 눌러 저장해 보세요</div>
+          <div class="game-nav" style="margin-bottom:24px">
+            <a class="neo-btn lime" href="bokjumeoni.html">🧧 복주머니 주고받기 해보기</a>
+            <a class="neo-btn soft" href="../index.html?go=recap">📝 나의 2026 연말결산 하기</a>
+            <a class="neo-btn" href="../index.html">🏠 홈으로</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="toast" class="toast hidden"></div>
+
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  function toast(t, ms) {
+    const el = $('toast'); el.textContent = t; el.classList.remove('hidden');
+    clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add('hidden'), ms || 2400);
+  }
+  function vib(p) { if (navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }
+
+  /* ============ SETUP ============ */
+  const RECS = ['야근', '스트레스', '잔병치레', '텅장', '월요병', '인간관계', '늦잠', '미루기', '불면', '야식', '지각', '번아웃'];
+  let keywords = [];
+
+  function renderSetup() {
+    $('kw-count').textContent = keywords.length;
+    const list = $('kw-list'); list.innerHTML = '';
+    keywords.forEach((k, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.textContent = k + ' ✕';
+      b.onclick = () => { keywords.splice(i, 1); renderSetup(); };
+      list.appendChild(b);
+    });
+    const recs = $('recs'); recs.innerHTML = '';
+    RECS.forEach(r => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip' + (keywords.includes(r) ? ' on' : ''); b.textContent = r;
+      b.onclick = () => toggleKw(r);
+      recs.appendChild(b);
+    });
+    $('btn-start').disabled = keywords.length < 3;
+  }
+  function toggleKw(k) {
+    const i = keywords.indexOf(k);
+    if (i >= 0) keywords.splice(i, 1);
+    else if (keywords.length >= 5) return toast('액운은 최대 5개까지예요!');
+    else keywords.push(k);
+    renderSetup();
+  }
+  function addFromInput() {
+    const v = $('kw-input').value.trim();
+    if (!v) return;
+    if (keywords.includes(v)) { toast('이미 추가한 액운이에요'); return; }
+    if (keywords.length >= 5) return toast('액운은 최대 5개까지예요!');
+    keywords.push(v); $('kw-input').value = ''; renderSetup();
+  }
+  $('kw-add').onclick = addFromInput;
+  $('kw-input').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addFromInput(); } });
+  renderSetup();
+
+  /* ============ MOTION SENSOR ============ */
+  let motionBound = false, sensorLive = false;
+  let lastAcc = null, lastShake = 0;
+  const SHAKE_THRESHOLD = 24;   // 가속도 변화량 합 (m/s²)
+  const SHAKE_COOLDOWN = 450;   // ms
+
+  function setSensorPill(t, ok) { const p = $('sensor-pill'); p.textContent = t; p.className = 'pill ' + (ok ? 'ok' : ''); }
+
+  function onMotion(e) {
+    const a = e.accelerationIncludingGravity;
+    if (!a || a.x == null) return;
+    if (!sensorLive) { sensorLive = true; setSensorPill('흔들기 센서 ON', true); updateActions(); }
+    if (lastAcc) {
+      const d = Math.abs(a.x - lastAcc.x) + Math.abs(a.y - lastAcc.y) + Math.abs(a.z - lastAcc.z);
+      const now = performance.now();
+      if (d > SHAKE_THRESHOLD && now - lastShake > SHAKE_COOLDOWN) { lastShake = now; onShake(); }
+    }
+    lastAcc = { x: a.x, y: a.y, z: a.z };
+  }
+  function bindMotion() {
+    if (motionBound) return;
+    motionBound = true;
+    window.addEventListener('devicemotion', onMotion);
+  }
+
+  /* 시작 버튼: iOS 13+ 권한은 반드시 이 클릭 핸들러 안에서 '즉시' 요청 */
+  $('btn-start').addEventListener('click', () => {
+    if (keywords.length < 3) return;
+    let permReq = null;
+    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+      try { permReq = DeviceMotionEvent.requestPermission(); } catch (e) { permReq = null; }
+    }
+    if (permReq) {
+      permReq.then(res => {
+        if (res === 'granted') bindMotion();
+        else { setSensorPill('센서 거부 · 터치 모드', false); toast('센서가 꺼져 있어요. 터치와 버튼으로 진행해요 👆'); }
+      }).catch(() => { setSensorPill('센서 사용 불가 · 터치 모드', false); });
+    } else {
+      bindMotion();   // Android / 권한 불필요 환경
+      setTimeout(() => { if (!sensorLive) setSensorPill('센서 없음 · 터치 모드', false); }, 1500);
+    }
+    startGame();
+  });
+
+  /* ============ GAME STATE ============ */
+  const cv = $('cv'), ctx = cv.getContext('2d'), stage = $('stage');
+  let W = 0, H = 0, DPR = 1;
+  let phase = 'setup';    // play | sweep | ending
+  let clouds = [], debris = [];
+  let lastT = 0, running = false;
+  let sweepTimer = null;
+  let total = 0;
+  const GRAV = 1900;
+  const MAX_HP = 5;
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    const r = stage.getBoundingClientRect();
+    W = r.width; H = r.height;
+    cv.width = W * DPR; cv.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  window.addEventListener('resize', () => { if (running) resize(); });
+
+  function makeCrack(w) {
+    const pts = []; let x = rnd(-.25, .25) * w, y = rnd(-.2, 0) * w;
+    pts.push([x, y]);
+    for (let i = 0; i < 4; i++) { x += rnd(-.12, .12) * w; y += rnd(.05, .13) * w; pts.push([x, y]); }
+    return pts;
+  }
+
+  function makeCloud(text, i, n) {
+    const scale = Math.min(1, W / 420);
+    ctx.font = '900 ' + Math.round(17 * scale) + 'px "Noto Sans KR", sans-serif';
+    const tw = ctx.measureText(text).width;
+    const w = Math.max(120 * scale, Math.min(W * .6, tw + 64 * scale));
+    const c = {
+      text, w, fs: Math.round(17 * scale), hp: MAX_HP,
+      x: W * ((i + .5) / n) + rnd(-20, 20),
+      y: rnd(H * .22, H * .55),
+      vx: rnd(-28, 28) || 20, vy: rnd(-12, 12),
+      ph: rnd(0, 6.28), wob: 0,
+      cracks: Array.from({ length: MAX_HP }, () => makeCrack(w))
+    };
+    c.x = Math.min(W - w / 2, Math.max(w / 2, c.x));
+    return c;
+  }
+
+  function startGame() {
+    $('setup').classList.add('hidden');
+    $('play').classList.remove('hidden');
+    stage.classList.remove('dawn');
+    $('result').classList.remove('show');
+    resize();
+    total = keywords.length;
+    clouds = keywords.map((k, i) => makeCloud(k, i, keywords.length));
+    debris = []; phase = 'play';
+    setBanner('☁️ 액운 덩어리를 5번씩 두드려 깨부수세요!', '폰을 흔들면 모든 덩어리에 한꺼번에 금이 가요');
+    updateActions();
+    running = true; lastT = performance.now();
+    requestAnimationFrame(loop);
+    window.scrollTo(0, 0);
+  }
+
+  function setBanner(t, sub) { $('banner').innerHTML = ''; const d = document.createElement('div'); d.textContent = t; $('banner').appendChild(d); if (sub) { const s = document.createElement('small'); s.textContent = sub; $('banner').appendChild(s); } }
+
+  function updateActions() {
+    $('btn-shake').classList.toggle('hidden', !(phase === 'play' && !sensorLive));
+    $('btn-sweep').classList.toggle('hidden', phase !== 'sweep');
+  }
+
+  function shakeScreen() {
+    stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake');
+  }
+
+  /* ============ DEBRIS ============ */
+  function spawnDebris(cx, cy, w, kind, n, power) {
+    for (let i = 0; i < n; i++) {
+      const frag = kind === 'frag';
+      const size = frag ? rnd(7, 17) : rnd(2, 4.5);
+      const ang = rnd(0, Math.PI * 2), sp = rnd(60, power);
+      debris.push({
+        kind, x: cx + rnd(-w * .4, w * .4), y: cy + rnd(-w * .25, w * .25),
+        vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - rnd(40, 160),
+        rot: rnd(0, 6.28), vr: rnd(-8, 8), size,
+        pts: frag ? [0, 1, 2, 3].map(k => [Math.cos(k * 1.57 + rnd(-.4, .4)) * size, Math.sin(k * 1.57 + rnd(-.4, .4)) * size]) : null,
+        layer: rnd(0, 16), resting: false, falling: false
+      });
+    }
+  }
+
+  function hitCloud(c, dmg) {
+    if (c.hp <= 0) return;
+    c.hp = Math.max(0, c.hp - dmg);
+    c.wob = .28;
+    spawnDebris(c.x, c.y, c.w * .5, 'dust', 5, 160);
+    if (c.hp <= 0) shatter(c);
+  }
+  function shatter(c) {
+    spawnDebris(c.x, c.y, c.w, 'frag', 22, 420);
+    spawnDebris(c.x, c.y, c.w, 'dust', 34, 300);
+    vib([60, 30, 60]);
+    checkAllBroken();
+  }
+  function checkAllBroken() {
+    if (phase !== 'play') return;
+    if (clouds.every(c => c.hp <= 0)) {
+      phase = 'sweep-wait';
+      clearTimeout(sweepTimer);
+      sweepTimer = setTimeout(() => {
+        phase = 'sweep';
+        setBanner('이제 폰을 흔들어서 남은 액운 가루까지 탈탈 털어내세요!', '흔들기가 안 되면 화면을 쓱 쓸거나 아래 버튼을 누르세요');
+        updateActions();
+      }, 900);
+      updateActions();
+    }
+  }
+
+  function release(frac) {
+    const rest = debris.filter(p => !p.falling);
+    if (!rest.length) return;
+    rest.sort(() => Math.random() - .5);
+    const n = Math.max(1, Math.ceil(rest.length * frac));
+    for (let i = 0; i < n; i++) {
+      const p = rest[i];
+      p.falling = true; p.resting = false;
+      p.vx = rnd(-140, 140); p.vy = rnd(60, 380); p.vr = rnd(-10, 10);
+    }
+  }
+
+  /* ============ INPUT ============ */
+  function onShake() {
+    if (phase === 'play') {
+      let any = false;
+      clouds.forEach(c => { if (c.hp > 0) { any = true; hitCloud(c, 1); } });
+      if (any) { vib([50, 30, 50]); shakeScreen(); }
+    } else if (phase === 'sweep') {
+      release(.45); vib(70); shakeScreen();
+    }
+  }
+  $('btn-shake').onclick = onShake;
+  $('btn-sweep').onclick = () => { if (phase === 'sweep') { release(1); shakeScreen(); vib(80); } };
+
+  let swipe = null;
+  function pos(e) { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() }; }
+  function hit(c, p) {
+    const dx = (p.x - c.x) / (c.w * .55), dy = (p.y - c.y) / (c.w * .38);
+    return dx * dx + dy * dy <= 1;
+  }
+  cv.addEventListener('pointerdown', e => {
+    const p = pos(e);
+    if (phase === 'play') {
+      for (let i = clouds.length - 1; i >= 0; i--) {
+        const c = clouds[i];
+        if (c.hp > 0 && hit(c, p)) {
+          hitCloud(c, 1); vib(40); shakeScreen();
+          clouds.splice(i, 1); clouds.push(c);   // 맨 위로
+          break;
+        }
+      }
+    } else if (phase === 'sweep') {
+      swipe = [p];
+      try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!swipe) return;
+    const p = pos(e); swipe.push(p);
+    // 쓸어내는 동안 실시간으로 조금씩 털어내기
+    const a = swipe[Math.max(0, swipe.length - 4)];
+    const sp = Math.hypot(p.x - a.x, p.y - a.y) / Math.max(1, (p.t - a.t) / 1000);
+    if (sp > 900) { release(.12); }
+  });
+  function endSwipe() {
+    if (!swipe) return;
+    const a = swipe[0], b = swipe[swipe.length - 1];
+    const dist = Math.hypot(b.x - a.x, b.y - a.y), dt = Math.max(16, b.t - a.t) / 1000;
+    if (dist > 90 && dist / dt > 500) { release(1); shakeScreen(); vib(60); }
+    swipe = null;
+  }
+  cv.addEventListener('pointerup', endSwipe);
+  cv.addEventListener('pointercancel', endSwipe);
+
+  /* ============ UPDATE / DRAW ============ */
+  function update(dt) {
+    const t = performance.now() / 1000;
+    clouds.forEach(c => {
+      if (c.hp <= 0) return;
+      c.x += c.vx * dt; c.y += c.vy * dt + Math.sin(t * 1.3 + c.ph) * .35;
+      if (c.x < c.w / 2) { c.x = c.w / 2; c.vx = Math.abs(c.vx); }
+      if (c.x > W - c.w / 2) { c.x = W - c.w / 2; c.vx = -Math.abs(c.vx); }
+      if (c.y < 80 + c.w * .3) { c.y = 80 + c.w * .3; c.vy = Math.abs(c.vy); }
+      if (c.y > H * .68) { c.y = H * .68; c.vy = -Math.abs(c.vy); }
+      if (c.wob > 0) c.wob -= dt;
+    });
+
+    for (let i = debris.length - 1; i >= 0; i--) {
+      const p = debris[i];
+      if (p.resting) continue;
+      p.vy += GRAV * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+      if (!p.falling) {
+        if (p.x < p.size) { p.x = p.size; p.vx = Math.abs(p.vx) * .5; }
+        if (p.x > W - p.size) { p.x = W - p.size; p.vx = -Math.abs(p.vx) * .5; }
+        const fy = H - p.size * .6 - p.layer;
+        if (p.y > fy) {
+          p.y = fy;
+          if (Math.abs(p.vy) < 90) { p.vy = 0; p.vx = 0; p.vr = 0; p.resting = true; }
+          else { p.vy = -p.vy * .28; p.vx *= .7; p.vr *= .5; }
+        }
+      } else if (p.y > H + 60) {
+        debris.splice(i, 1);
+      }
+    }
+
+    // 하단 파편들 중 이미 쌓여 있는데 relase로 풀린 것도 자연스럽게 떨어지도록 resting 해제는 release()가 처리
+    if (phase === 'sweep' && debris.length === 0) finish();
+
+    const left = clouds.filter(c => c.hp > 0).length;
+    $('hud').textContent = phase === 'play' || phase === 'sweep-wait'
+      ? '남은 액운 덩어리 ' + left + ' / ' + total
+      : (phase === 'sweep' ? '남은 액운 가루 ' + debris.length : '');
+  }
+
+  function cloudPath(c, w) {
+    const arcs = [[-.30, .04, .19], [-.10, -.10, .23], [.14, -.08, .21], [.32, .05, .18], [0, .08, .24]];
+    ctx.beginPath();
+    arcs.forEach(a => { ctx.moveTo(a[0] * w + a[2] * w, a[1] * w); ctx.arc(a[0] * w, a[1] * w, a[2] * w, 0, Math.PI * 2); });
+  }
+
+  function drawCloud(c) {
+    const jitter = c.wob > 0 ? (Math.random() - .5) * 8 * (c.wob / .28) : 0;
+    ctx.save();
+    ctx.translate(c.x + jitter, c.y + (c.wob > 0 ? (Math.random() - .5) * 5 : 0));
+    // outline
+    cloudPath(c, c.w);
+    ctx.lineWidth = 7; ctx.strokeStyle = '#0b0b12'; ctx.lineJoin = 'round'; ctx.stroke();
+    // body
+    const g = ctx.createLinearGradient(0, -c.w * .33, 0, c.w * .32);
+    g.addColorStop(0, '#6a6a82'); g.addColorStop(1, '#3c3c4e');
+    ctx.fillStyle = g; ctx.fill();
+    // cracks
+    const n = MAX_HP - c.hp;
+    ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (let i = 0; i < n; i++) {
+      const pts = c.cracks[i];
+      ctx.strokeStyle = '#0b0b12'; ctx.lineWidth = 4;
+      ctx.beginPath(); pts.forEach((q, k) => k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke();
+      ctx.strokeStyle = '#f4f4ff'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); pts.forEach((q, k) => k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke();
+    }
+    // label
+    ctx.font = '900 ' + c.fs + 'px "Noto Sans KR", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 4; ctx.strokeStyle = '#0b0b12'; ctx.strokeText(c.text, 0, c.w * .02, c.w * .8);
+    ctx.fillStyle = '#fff'; ctx.fillText(c.text, 0, c.w * .02, c.w * .8);
+    // HP pips
+    for (let i = 0; i < MAX_HP; i++) {
+      ctx.fillStyle = i < c.hp ? '#D9F950' : 'rgba(255,255,255,.18)';
+      ctx.strokeStyle = '#0b0b12'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc((i - 2) * 14, c.w * .36, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function render() {
+    ctx.clearRect(0, 0, W, H);
+    debris.forEach(p => {
+      if (p.kind === 'dust') {
+        ctx.fillStyle = '#0b0b12'; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.beginPath(); p.pts.forEach((q, k) => k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath();
+        ctx.fillStyle = '#10101a'; ctx.fill(); ctx.strokeStyle = '#6a6a82'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.restore();
+      }
+    });
+    clouds.forEach(c => { if (c.hp > 0) drawCloud(c); });
+  }
+
+  function loop(t) {
+    if (!running) return;
+    const dt = Math.min(.033, (t - lastT) / 1000); lastT = t;
+    update(dt); render();
+    requestAnimationFrame(loop);
+  }
+
+  /* ============ ENDING ============ */
+  const LUCKS = [
+    '액운은 모두 떠났어요.\n이제 들어올 복만 남았어요!',
+    '털어낸 만큼 가벼워진 마음으로\n새해를 맞이해요 🌅',
+    '2027년, 하는 일마다\n술술 풀리는 한 해가 될 거예요',
+    '올해 고생한 나,\n새해엔 좋은 일만 가득하길!'
+  ];
+
+  function finish() {
+    if (phase === 'ending') return;
+    phase = 'ending';
+    clearTimeout(sweepTimer);
+    updateActions();
+    setBanner('✨ 액운이 모두 사라졌어요!', '');
+    $('hud').textContent = '';
+    vib([100, 50, 100]);
+    stage.classList.add('dawn');
+    buildCard();
+    setTimeout(() => { running = false; $('result').classList.add('show'); setBanner('', ''); }, 2600);
+  }
+
+  let cardCanvas = null;
+  function wrapText(c, text, x, y, maxW, lh) {
+    const lines = text.split('\n');
+    lines.forEach(line => { c.fillText(line, x, y, maxW); y += lh; });
+    return y;
+  }
+  function buildCard() {
+    const cw = 720, ch = 1120;
+    const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+    const x = c.getContext('2d');
+    const g = x.createLinearGradient(0, 0, 0, ch);
+    g.addColorStop(0, '#FFE9A8'); g.addColorStop(.45, '#FFF4DC'); g.addColorStop(1, '#FFD6E6');
+    x.fillStyle = g; x.fillRect(0, 0, cw, ch);
+    // 햇살
+    x.save(); x.translate(cw / 2, 300); x.globalAlpha = .22;
+    for (let i = 0; i < 16; i++) { x.rotate(Math.PI / 8); x.fillStyle = '#FFD04A'; x.beginPath(); x.moveTo(0, 0); x.lineTo(-30, -520); x.lineTo(30, -520); x.closePath(); x.fill(); }
+    x.restore();
+    // 테두리
+    x.lineWidth = 10; x.strokeStyle = '#161616'; x.strokeRect(28, 28, cw - 56, ch - 56);
+    x.lineWidth = 3; x.strokeRect(46, 46, cw - 92, ch - 92);
+
+    x.textAlign = 'center'; x.fillStyle = '#161616';
+    x.font = '700 28px "IBM Plex Mono", monospace'; x.fillText('2027  NEW YEAR  CHARM', cw / 2, 110);
+    // 福 원형
+    x.fillStyle = '#FF4D8D'; x.strokeStyle = '#161616'; x.lineWidth = 8;
+    x.beginPath(); x.arc(cw / 2, 290, 140, 0, Math.PI * 2); x.fill(); x.stroke();
+    x.fillStyle = '#FFF4DC'; x.font = '900 190px "Noto Sans KR", sans-serif'; x.textBaseline = 'middle'; x.fillText('福', cw / 2, 298);
+    x.textBaseline = 'alphabetic';
+
+    x.fillStyle = '#161616'; x.font = '900 54px "Noto Sans KR", sans-serif';
+    x.fillText('새해 행운 부적', cw / 2, 520);
+    x.font = '700 24px "Noto Sans KR", sans-serif'; x.fillStyle = '#555';
+    x.fillText('— 액운 소멸 인증서 —', cw / 2, 562);
+
+    // 소멸된 액운 목록
+    let y = 630;
+    x.textAlign = 'center';
+    keywords.forEach(k => {
+      x.font = '900 36px "Noto Sans KR", sans-serif';
+      const w = Math.min(x.measureText(k).width, 300);
+      x.fillStyle = '#161616'; x.fillText(k, cw / 2 - 70, y, 300);
+      x.fillStyle = '#FF4D8D'; x.fillRect(cw / 2 - 70 - w / 2 - 6, y - 14, w + 12, 6);
+      x.font = '900 26px "Noto Sans KR", sans-serif'; x.fillStyle = '#161616';
+      x.fillText('→ 소멸 ✓', cw / 2 + 150, y - 2);
+      y += 62;
+    });
+
+    x.fillStyle = '#161616'; x.font = '800 30px "Noto Sans KR", sans-serif';
+    wrapText(x, pick(LUCKS), cw / 2, Math.max(y + 50, 880), 600, 46);
+
+    const d = new Date();
+    x.font = '700 22px "IBM Plex Mono", monospace'; x.fillStyle = '#555';
+    x.fillText('2026 RECAP · ' + d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0'), cw / 2, ch - 80);
+
+    cardCanvas = c;
+    $('card-img').src = c.toDataURL('image/png');
+  }
+
+  $('btn-save').onclick = () => {
+    if (!cardCanvas) return;
+    cardCanvas.toBlob(async blob => {
+      if (!blob) return toast('이미지 생성에 실패했어요');
+      const file = new File([blob], '2027-new-year-charm.png', { type: 'image/png' });
+      try {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: '새해 행운 부적' });
+          return;
+        }
+      } catch (e) { if (e && e.name === 'AbortError') return; }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = '2027-new-year-charm.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      toast('저장됐어요! 안 보이면 부적을 길게 눌러 저장하세요');
+    }, 'image/png');
+  };
+
+  $('btn-again').onclick = () => {
+    running = false; phase = 'setup'; clearTimeout(sweepTimer);
+    stage.classList.remove('dawn'); $('result').classList.remove('show');
+    $('play').classList.add('hidden'); $('setup').classList.remove('hidden');
+    clouds = []; debris = []; renderSetup();
+  };
+})();
+</script>
+</body>
+</html>
