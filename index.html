@@ -467,6 +467,13 @@
   </div>
 
   <!-- Toast Notification -->
+  <div id="edit-return-bar" class="hidden fixed bottom-0 left-0 right-0 z-40 px-4 py-3 bg-[#161616] border-t-2 border-[#D9F950]">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+      <span class="text-xs font-black text-[#D9F950]">✏️ 결과 페이지에서 수정 중</span>
+      <button type="button" onclick="returnToResult()" id="btn-edit-return" class="neo-btn px-4 py-2 rounded-xl bg-[#D9F950] text-[#161616] text-xs font-black">✅ 수정 완료 · 결과로 돌아가기</button>
+    </div>
+  </div>
+
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden w-max max-w-[90vw] text-center leading-relaxed px-4 py-2.5 rounded-xl bg-[#161616] text-[#D9F950] border-2 border-[#D9F950] text-xs font-black shadow-lg">
   </div>
 
@@ -781,6 +788,54 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    /* ---- 작성자 전용: 결과 페이지에서 원하는 파트만 골라 수정 ---- */
+    const OWN_KEY = 'r26_owned';
+    function getOwned() { try { return JSON.parse(localStorage.getItem(OWN_KEY) || '[]'); } catch (e) { return []; } }
+    function markOwned(id) {
+      try { const a = getOwned(); if (id && !a.includes(id)) { a.push(id); localStorage.setItem(OWN_KEY, JSON.stringify(a)); } } catch (e) {}
+    }
+    // 저장 전이면(내가 작성 중) 작성자, 저장된 링크는 이 기기에서 저장한 경우에만 작성자
+    function isOwner() { return !state.recapId || getOwned().includes(state.recapId); }
+    function editBtn(kind, key) {
+      if (!isOwner()) return '';
+      return `<button type="button" onclick="editPart('${kind}', '${key}')" class="neo-btn px-2.5 py-1 rounded-lg bg-white text-[11px] font-black whitespace-nowrap">✏️ 이 부분 수정</button>`;
+    }
+    function editPart(kind, key) {
+      state.editFromResult = true;
+      if (kind === 'month') { state.currentMonthIdx = Number(key); goStep(1); }
+      else {
+        const i = SECTIONS_SCHEMA.findIndex(x => x.id === key);
+        state.currentSectionIdx = i < 0 ? 0 : i; goStep(2);
+      }
+      updateReturnBar();
+    }
+    function updateReturnBar() {
+      const bar = document.getElementById('edit-return-bar');
+      if (!bar) return;
+      const on = !!state.editFromResult && (state.step === 1 || state.step === 2);
+      if (!on && state.step !== 1 && state.step !== 2) state.editFromResult = false;
+      bar.classList.toggle('hidden', !on);
+    }
+    async function returnToResult() {
+      const btn = document.getElementById('btn-edit-return');
+      state.editFromResult = false;
+      if (!state.recapId) { goStep(3); updateReturnBar(); return; }
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ 저장 중...'; }
+      try {
+        // 그 사이 친구들이 남긴 댓글·도장이 덮어써지지 않도록 최신 값을 먼저 합친다
+        const { data } = await supabaseClient.from('recaps').select('months, sections, stamps').eq('id', state.recapId).single();
+        if (data) {
+          (data.months || []).forEach((m, i) => { if (state.months[i]) state.months[i].comments = m.comments || []; });
+          Object.keys(data.sections || {}).forEach(k => { if (state.sections[k]) state.sections[k].comments = data.sections[k].comments || []; });
+          state.stamps = data.stamps || state.stamps;
+        }
+      } catch (e) {}
+      goStep(3); updateReturnBar();
+      const url = await saveRecapToCloud();
+      if (url) showToast('✅ 수정한 내용이 저장됐어요!');
+      if (btn) { btn.disabled = false; btn.textContent = '✅ 수정 완료 · 결과로 돌아가기'; }
+    }
+
     function goStep(stepNum) {
       document.getElementById('step-home').classList.add('hidden');
       styleNav('nav-home', false);
@@ -814,6 +869,7 @@
         renderFinalResult();
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      updateReturnBar();
     }
 
     function startRecap() {
@@ -1775,6 +1831,7 @@
           throw error;
         }
 
+        markOwned(state.recapId);
         const shareUrl = `${window.location.origin}${window.location.pathname}?id=${state.recapId}`;
         history.replaceState(null, '', `?id=${state.recapId}`);
         updateDbBanner();
@@ -2047,7 +2104,7 @@
                   <span class="font-mono-kitsch font-black text-sm px-2 py-0.5 rounded bg-[#161616] text-white">${String(m.month).padStart(2, '0')}월</span>
                   <span class="font-mono-kitsch text-xs font-black text-[#FF4D8D]">${hasScore ? `${m.score}/10점` : '미입력'}</span>
                 </div>
-                ${badge}
+                <div class="flex items-center gap-1.5">${badge}${editBtn('month', idx)}</div>
               </div>
 
               ${m.photo ? `
@@ -2106,6 +2163,7 @@
                 <h3 class="text-xl font-black mt-1.5">${escapeHtml(meta.title)}</h3>
                 <p class="text-xs font-bold text-neutral-500 bg-[#FAF8F2] inline-block px-2 py-0.5 rounded border border-neutral-300 mt-1.5">${escapeHtml(meta.sub)}</p>
               </div>
+              ${editBtn('section', sec.id)}
             </div>
 
             ${photosGrid}
@@ -2310,6 +2368,8 @@
             <span>@${escapeHtml(state.nickname)} · 2026 RECAP</span>
             <span class="font-mono-kitsch">${state.storyIndex + 1} / ${slides.length}</span>
           </div>
+
+          ${(current.type === 'month' ? editBtn('month', current.monthIdx) : (current.type === 'section' ? editBtn('section', current.sec.id) : '')) ? `<div class="flex justify-end">${current.type === 'month' ? editBtn('month', current.monthIdx) : editBtn('section', current.sec.id)}</div>` : ''}
 
           <div class="min-h-[340px]">${bodyHtml}</div>
 
