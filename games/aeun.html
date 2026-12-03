@@ -56,6 +56,7 @@
     }
     #result { position: absolute; inset: 0; z-index: 10; overflow-y: auto; padding: 16px; background: rgba(255, 248, 231, .0); opacity: 0; pointer-events: none; transition: opacity .8s ease; }
     #result.show { opacity: 1; pointer-events: auto; }
+    #card-anim { width: 100%; height: auto; aspect-ratio: 720 / 1120; max-width: 340px; display: block; margin: 0 auto; border: 3px solid var(--ink); border-radius: 14px; box-shadow: 5px 5px 0 var(--ink); background: #fff; }
     #card-img { width: 100%; max-width: 340px; display: block; margin: 0 auto; border: 3px solid var(--ink); border-radius: 14px; box-shadow: 5px 5px 0 var(--ink); background: #fff; }
   </style>
 </head>
@@ -127,7 +128,8 @@
       <div id="result">
         <div style="max-width:420px;margin:0 auto">
           <div style="text-align:center;font-weight:900;font-size:15px;margin:6px 0 12px">모든 액운을 털어냈으니 내년에는 행운이 가득할 거예요 🍀</div>
-          <img id="card-img" alt="새해 행운 부적" />
+          <canvas id="card-anim" width="720" height="1120"></canvas>
+          <img id="card-img" class="hidden" alt="새해 행운 부적" />
           <div class="row" style="justify-content:center;margin-top:14px">
             <button id="btn-save" class="neo-btn dark">⬇️ 이미지로 저장</button>
             <button id="btn-again" class="neo-btn">🔁 다시 하기</button>
@@ -540,6 +542,7 @@
     $('clover').classList.remove('show'); $('clover').classList.add('out');
     $('result').classList.add('show');
     setBanner('', '');
+    startCardAnim();
   }
 
   function finish() {
@@ -550,16 +553,17 @@
     $('hud').textContent = '';
     vib([100, 50, 100]);
     stage.classList.add('dawn');                       // 1) 새해 아침 햇살
+    luckLine = pick(LUCKS); stopCardAnim(true);
     const fontTxt = keywords.join('') + '새해 행운 부적 액운 소멸 인증서' + LUCKS.join('');
     Promise.all([900, 700, 800].map(w => document.fonts.load(w + ' 40px "Pretendard Variable"', fontTxt))).catch(() => {}).then(buildCard);
-    later(() => { $('flash').classList.add('on'); }, 600);    // 2) 밝은 기운이 번지고
+    later(() => { $('flash').classList.add('on'); }, 1800);   // 2) 밝은 기운이 번지고
     later(() => {                                              // 3) 황금빛 네잎클로버
       $('clover').classList.add('show');
       setBanner('🍀 행운이 찾아왔어요!', '');
       vib([40, 40, 40]);
-    }, 1000);
-    later(() => { $('clover').classList.remove('show'); $('clover').classList.add('out'); }, 2300);
-    later(showResult, 3000);                                   // 4) 새해 행운 부적
+    }, 3000);
+    later(() => { $('clover').classList.remove('show'); $('clover').classList.add('out'); }, 4100);
+    later(showResult, 4900);                                   // 4) 새해 행운 부적
   }
   stage.addEventListener('pointerdown', () => { if (phase === 'ending' && endTimers.length) showResult(); });  // 탭하면 건너뛰기
 
@@ -588,10 +592,15 @@
     x.restore();
   }
 
-  function buildCard() {
-    const cw = 720, ch = 1120, F = '"Pretendard Variable", Pretendard, sans-serif';
-    const c = document.createElement('canvas'); c.width = cw; c.height = ch;
-    const x = c.getContext('2d');
+  let luckLine = '', cardRaf = 0, cardAnimDone = false;
+  const CARD_F = '"Pretendard Variable", Pretendard, sans-serif';
+  const clamp01 = v => Math.max(0, Math.min(1, v));
+  const KW_STEP = 650;   // 액운 하나씩 등장하는 간격(ms)
+
+  // tms: 애니메이션 경과 시간(ms). Infinity면 완성본
+  function renderCard(x, tms) {
+    const cw = 720, ch = 1120, F = CARD_F;
+    x.clearRect(0, 0, cw, ch);
     const g = x.createLinearGradient(0, 0, 0, ch);
     g.addColorStop(0, '#FFE9A8'); g.addColorStop(.45, '#FFF4DC'); g.addColorStop(1, '#FFD6E6');
     x.fillStyle = g; x.fillRect(0, 0, cw, ch);
@@ -613,23 +622,76 @@
     x.font = '700 24px ' + F; x.fillStyle = '#555';
     x.fillText('— 액운 소멸 인증서 —', cw / 2, 558);
 
-    // 털어낸 액운 (취소선)
+    // 털어낸 액운: 하나씩 등장 → 취소선이 쓱 그어짐
     let y = 635;
-    keywords.forEach(k => {
-      x.font = '900 38px ' + F;
-      const w = Math.min(x.measureText(k).width, 420);
-      x.fillStyle = '#161616'; x.fillText(k, cw / 2, y, 420);
-      x.strokeStyle = '#FF4D8D'; x.lineWidth = 7; x.lineCap = 'round';
-      x.beginPath(); x.moveTo(cw / 2 - w / 2 - 10, y - 17); x.lineTo(cw / 2 + w / 2 + 10, y - 17); x.stroke();
+    keywords.forEach((k, i) => {
+      const local = tms - (250 + i * KW_STEP);
+      const appear = clamp01(local / 220);
+      const strike = clamp01((local - 260) / 300);
+      if (appear > 0) {
+        x.save();
+        x.globalAlpha = appear;
+        const pop = 1 + (1 - appear) * 0.18;
+        x.translate(cw / 2, y); x.scale(pop, pop);
+        x.font = '900 38px ' + F;
+        const w = Math.min(x.measureText(k).width, 420);
+        x.fillStyle = '#161616'; x.textAlign = 'center'; x.fillText(k, 0, 0, 420);
+        if (strike > 0) {
+          const e = 1 - Math.pow(1 - strike, 3);
+          const x0 = -w / 2 - 10, x1 = w / 2 + 10;
+          x.strokeStyle = '#FF4D8D'; x.lineWidth = 7; x.lineCap = 'round';
+          x.beginPath(); x.moveTo(x0, -17); x.lineTo(x0 + (x1 - x0) * e, -17 - (1 - e) * 4); x.stroke();
+        }
+        x.restore();
+      }
       y += 62;
     });
 
-    // 하단 랜덤 멘트
-    x.fillStyle = '#161616'; x.font = '800 32px ' + F;
-    wrapText(x, pick(LUCKS), cw / 2, Math.max(y + 40, 900), 600, 48);
+    // 하단 랜덤 멘트 (액운이 모두 지워진 뒤 서서히)
+    const lastEnd = 250 + (keywords.length - 1) * KW_STEP + 560;
+    const fin = clamp01((tms - lastEnd) / 500);
+    if (fin > 0) {
+      x.save(); x.globalAlpha = fin;
+      x.fillStyle = '#161616'; x.font = '800 32px ' + F; x.textAlign = 'center';
+      wrapText(x, luckLine, cw / 2, Math.max(y + 40, 900), 600, 48);
+      x.restore();
+    }
+    return 250 + (keywords.length - 1) * KW_STEP + 560 + 500;   // 총 길이(ms)
+  }
 
+  function buildCard() {
+    const c = document.createElement('canvas'); c.width = 720; c.height = 1120;
+    renderCard(c.getContext('2d'), Infinity);
     cardCanvas = c;
     $('card-img').src = c.toDataURL('image/png');
+  }
+
+  function stopCardAnim(reset) {
+    cancelAnimationFrame(cardRafId());
+    cardRaf = 0;
+    if (reset) {
+      cardAnimDone = false;
+      $('card-anim').classList.remove('hidden'); $('card-img').classList.add('hidden');
+      const x = $('card-anim').getContext('2d'); x.clearRect(0, 0, 720, 1120);
+    }
+  }
+  function cardRafId() { return cardRaf; }
+  function startCardAnim() {
+    if (cardAnimDone || cardRaf) return;
+    const cvA = $('card-anim'), x = cvA.getContext('2d');
+    const t0 = performance.now() + 500;   // 부적 화면이 나타난 뒤 살짝 있다가 시작
+    const loop = now => {
+      const t = now - t0;
+      const total = renderCard(x, Math.max(0, t));
+      if (t >= total) {
+        cardRaf = 0; cardAnimDone = true;
+        if (!cardCanvas) buildCard();
+        $('card-img').classList.remove('hidden'); cvA.classList.add('hidden');
+        return;
+      }
+      cardRaf = requestAnimationFrame(loop);
+    };
+    cardRaf = requestAnimationFrame(loop);
   }
 
   $('btn-save').onclick = () => {
@@ -652,7 +714,7 @@
   };
 
   $('btn-again').onclick = () => {
-    running = false; phase = 'setup'; clearTimeout(sweepTimer); clearEnd();
+    running = false; phase = 'setup'; clearTimeout(sweepTimer); clearEnd(); stopCardAnim(true);
     stage.classList.remove('dawn'); $('result').classList.remove('show');
     $('flash').classList.remove('on'); $('clover').classList.remove('show', 'out');
     $('play').classList.add('hidden'); $('setup').classList.remove('hidden');
