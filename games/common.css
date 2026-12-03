@@ -6,7 +6,7 @@
   --lime: #D9F950;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; height: 100%; }
+html, body { margin: 0; height: 100%; touch-action: manipulation; -webkit-text-size-adjust: 100%; }
 body {
   font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', sans-serif;
   background: var(--paper);
@@ -51,6 +51,7 @@ body {
   font-weight: 700;
   font-size: 14px;
   padding: 10px 12px;
+  font-size: 16px; /* iOS 포커스 자동 확대 방지 */
   background: #fff;
   border: 2px solid var(--ink);
   border-radius: 10px;
