@@ -344,7 +344,7 @@
           <button onclick="resetAndCreateOwn()" class="neo-btn px-3 py-1.5 rounded-lg text-xs font-black bg-[#FFE3EE]">
             ✨ 나도 만들기
           </button>
-          <button onclick="goStep(2)" class="neo-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white">
+          <button onclick="goStep(2)" id="btn-edit-all" class="neo-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white">
             ✏️ 수정
           </button>
         </div>
@@ -867,6 +867,8 @@
       } else if (stepNum === 3) {
         updateDbBanner();
         renderFinalResult();
+        const editAll = document.getElementById('btn-edit-all');
+        if (editAll) editAll.classList.toggle('hidden', !isOwner());
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       updateReturnBar();
