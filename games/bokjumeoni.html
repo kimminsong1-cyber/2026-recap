@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="stylesheet" href="common.css" />
-  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     body { background-image: linear-gradient(to right, rgba(22,22,22,.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(22,22,22,.045) 1px, transparent 1px); background-size: 22px 22px; }
@@ -56,8 +56,9 @@
       <div id="lobby-join" class="hidden">
         <div style="font-size:13px;font-weight:800;margin-bottom:10px">💌 친구가 복주머니 방에 초대했어요!</div>
         <button id="btn-join" class="neo-btn pink" style="width:100%;font-size:16px;padding:14px">방에 들어가기</button>
-        <div id="join-note" style="margin-top:10px;font-size:13px;font-weight:800;text-align:center;line-height:1.6"></div>
       </div>
+
+      <div id="join-note" style="margin-top:10px;font-size:13px;font-weight:800;text-align:center;line-height:1.6"></div>
 
       <div id="share-box" class="hidden" style="margin-top:6px;text-align:center">
         <div style="font-size:13px;font-weight:900;margin-bottom:10px">친구에게 링크를 보내거나 QR을 보여주세요</div>
@@ -126,10 +127,6 @@
 
   /* ---------- helpers ---------- */
   const $ = id => document.getElementById(id);
-  const ICE = { iceServers: [
-    { urls: 'stun:stun.l.google.com:19302' },
-    { urls: 'stun:global.stun.twilio.com:3478' }
-  ] };
   const BLESSINGS = [
     '올해도 수고 많았어요. 새해엔 더 많이 웃기로 해요 🍀',
     '새해 복 많이 받아요! 하는 일마다 술술 풀리길 🧧',
@@ -161,7 +158,7 @@
   let roomId = null;
   let myNick = SS.get('bjm_nick') || '';
   let peerNick = '상대';
-  let peer = null, conn = null;
+  
   let retries = 0, retryTimer = null, pongTimer = null;
   let outbox = [];
   let sentCount = 0, recvCount = 0;
@@ -191,37 +188,33 @@
   }
 
   $('btn-create').onclick = () => {
-    if (typeof Peer === 'undefined') return toast('연결 라이브러리를 불러오지 못했어요. 새로고침해 주세요.');
+    if (!sb) return toast('연결 라이브러리를 불러오지 못했어요. 새로고침해 주세요.');
     readNick();
     role = 'host'; roomId = makeRoomId();
     SS.set('bjm_role', 'host'); SS.set('bjm_room', roomId);
     showShare();
-    openPeer(roomId);
+    openChannel();
   };
   let joinTimer = null;
-  function joinNote(t, bad) {
-    const n = $('join-note'); if (!n) return;
-    n.textContent = t; n.style.color = bad ? '#d6246b' : '#161616';
-  }
   $('btn-join').onclick = () => {
-    const jb = $('btn-join');
-    if (typeof Peer === 'undefined') {
-      joinNote('연결 라이브러리를 불러오지 못했어요. 새로고침 후 다시 눌러 주세요.', true);
+    const jbtn = $('btn-join');
+    if (!sb) {
+      connNote('연결 라이브러리를 불러오지 못했어요. 새로고침 후 다시 눌러 주세요.', true);
       return toast('연결 라이브러리를 불러오지 못했어요. 새로고침해 주세요.');
     }
     readNick();
     role = 'guest'; roomId = urlRoom;
     SS.set('bjm_role', 'guest'); SS.set('bjm_room', roomId);
-    setStatus('연결 중…', '');
-    jb.disabled = true; jb.textContent = '연결 중…';
-    joinNote('친구의 방을 찾는 중이에요…');
+    jbtn.disabled = true; jbtn.textContent = '연결 중…';
+    connNote('친구의 방을 찾는 중이에요…');
     clearTimeout(joinTimer);
     joinTimer = setTimeout(() => {
       if (inGame) return;
-      jb.disabled = false; jb.textContent = '다시 시도하기';
-      joinNote('연결이 안 되고 있어요. 친구가 방 화면을 켜 둔 상태인지 확인하고 다시 눌러 주세요. (같은 와이파이/데이터 환경이 아니면 안 될 수도 있어요)', true);
-    }, 15000);
-    openPeer();
+      jbtn.disabled = false; jbtn.textContent = '다시 시도하기';
+      if (!everSubscribed) connNote(BUSY_MSG + ' 버튼을 다시 눌러도 돼요.', true);
+      else connNote('친구가 아직 방 화면에 없어요. 친구가 방 화면을 켜 둔 상태인지 확인하고 다시 눌러 주세요.', true);
+    }, 20000);
+    openChannel();
   };
   $('btn-copy').onclick = async () => {
     const url = $('share-url').value;
@@ -232,105 +225,128 @@
     navigator.share({ title: '복주머니 주고받기', text: '나랑 복주머니 주고받자! 🧧', url: $('share-url').value }).catch(() => {});
   };
 
-  /* ---------- PeerJS ---------- */
-  function destroyPeer() {
-    if (conn) { try { conn.close(); } catch (e) {} conn = null; }
-    if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
-  }
+  /* ---------- Realtime transport (Supabase Realtime, 서버 경유 웹소켓) ---------- */
+  const SB_URL = 'https://qeqgdsgxebvwpezprtrp.supabase.co';
+  const SB_KEY = 'sb_publishable_OAh5n_xBL1OPcObcgmJ29w_8h4SsVpB';
+  let sb = null;
+  try { sb = window.supabase.createClient(SB_URL, SB_KEY, { realtime: { params: { eventsPerSecond: 10 } } }); } catch (e) {}
+  const myId = 'u' + Math.random().toString(36).slice(2, 10);
+  let ch = null, subscribed = false, linked = false, everSubscribed = false;
+  let busyTimer = null;
 
-  function openPeer(id) {
-    destroyPeer();
-    setStatus(role === 'host' ? '방 여는 중…' : '연결 중…', '');
-    peer = new Peer(id, { config: ICE, debug: 0 });
-    peer.on('open', () => {
-      if (role === 'guest') connectToHost();
-      else setStatus('상대 대기 중', '');
-    });
-    peer.on('connection', c => { if (role === 'host') attach(c); });
-    peer.on('disconnected', () => { if (peer && !peer.destroyed) { try { peer.reconnect(); } catch (e) {} } });
-    peer.on('error', err => {
-      if (err.type === 'unavailable-id' || err.type === 'peer-unavailable' || err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error' || err.type === 'socket-closed') {
-        setStatus('재연결 중…', 'bad');
-        scheduleReconnect(true);
-      } else {
-        console.warn('peer error', err);
-        toast('연결 오류: ' + err.type);
+  const BUSY_MSG = '지금 이용자가 많아 연결에 시간이 걸리고 있어요 🙏 잠시만 기다려 주시면 자동으로 다시 시도할게요.';
+  function connNote(t, bad) {
+    const n = $('join-note'); if (!n) return;
+    n.textContent = t || ''; n.style.color = bad ? '#d6246b' : '#161616';
+  }
+  function armBusy() {
+    clearTimeout(busyTimer);
+    busyTimer = setTimeout(() => {
+      if (linked) return;
+      if (!everSubscribed || retries >= 2) {
+        connNote(BUSY_MSG, true);
+        if (inGame) toast(BUSY_MSG, 5000);
       }
-    });
+    }, 8000);
   }
 
-  function connectToHost() {
-    if (!peer || !roomId) return;
-    attach(peer.connect(roomId, { reliable: true, metadata: { nick: myNick } }));
+  function closeChannel() {
+    subscribed = false;
+    if (ch) { const c = ch; ch = null; try { sb.removeChannel(c); } catch (e) {} }
+    setLinked(false, true);
   }
 
-  function attach(c) {
-    if (conn && conn !== c) { try { conn.close(); } catch (e) {} }
-    conn = c;
-    const onOpen = () => {
-      retries = 0; clearTimeout(retryTimer);
+  function setLinked(v, silent) {
+    if (v === linked) return;
+    linked = v;
+    if (v) {
+      retries = 0; clearTimeout(retryTimer); clearTimeout(busyTimer);
+      connNote('');
       setStatus('연결됨 ✓', 'ok');
       safeSend({ type: 'hello', nick: myNick });
       flushOutbox();
       if (!inGame) enterGame();
-    };
-    c.on('open', onOpen);
-    if (c.open) onOpen();
-    c.on('data', onData);
-    c.on('close', () => { if (conn === c) { conn = null; setStatus('끊김', 'bad'); scheduleReconnect(false); } });
-    c.on('error', () => { if (conn === c) { setStatus('끊김', 'bad'); scheduleReconnect(false); } });
+    } else if (!silent) {
+      setStatus(inGame ? '상대 기다리는 중' : '연결 중…', 'bad');
+      if (inGame) armBusy();
+    }
+  }
+
+  function openChannel() {
+    if (!sb) { connNote('연결 라이브러리를 불러오지 못했어요. 새로고침해 주세요.', true); return; }
+    closeChannel();
+    setStatus(role === 'host' ? '방 여는 중…' : '연결 중…', '');
+    armBusy();
+    const c = sb.channel('bjm:' + roomId, { config: { broadcast: { self: false }, presence: { key: myId } } });
+    ch = c;
+    c.on('broadcast', { event: 'm' }, ({ payload }) => onData(payload));
+    c.on('presence', { event: 'sync' }, () => {
+      if (c !== ch) return;
+      const st = c.presenceState();
+      const others = Object.keys(st).filter(k => k !== myId);
+      if (others.length) {
+        const meta = st[others[0]] && st[others[0]][0];
+        if (meta && meta.nick) peerNick = String(meta.nick).slice(0, 10);
+      }
+      setLinked(others.length > 0);
+    });
+    c.subscribe(status => {
+      if (c !== ch) return;
+      if (status === 'SUBSCRIBED') {
+        subscribed = true; everSubscribed = true;
+        c.track({ nick: myNick, role, t: Date.now() });
+        if (!linked) setStatus(role === 'host' ? '상대 대기 중' : '친구 찾는 중…', '');
+        if (role === 'guest') connNote('친구의 방을 찾는 중이에요…');
+      } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+        subscribed = false; setLinked(false);
+        setStatus('재연결 중…', 'bad');
+        scheduleReconnect(true);
+      }
+    });
   }
 
   function safeSend(obj) {
-    if (conn && conn.open) { try { conn.send(obj); return true; } catch (e) {} }
+    if (ch && subscribed && linked) {
+      try { const r = ch.send({ type: 'broadcast', event: 'm', payload: obj }); if (r && r.catch) r.catch(() => {}); return true; } catch (e) {}
+    }
     return false;
   }
   function flushOutbox() {
-    while (outbox.length && conn && conn.open) { if (!safeSend(outbox[0])) break; outbox.shift(); }
+    while (outbox.length && linked) { if (!safeSend(outbox[0])) break; outbox.shift(); }
   }
 
-  function scheduleReconnect(forceNewPeer) {
+  function scheduleReconnect() {
     if (!role || !roomId) return;
     clearTimeout(retryTimer);
     const delay = Math.min(1000 * Math.pow(2, retries), 8000);
     retries++;
-    retryTimer = setTimeout(() => reconnectNow(forceNewPeer), delay);
+    retryTimer = setTimeout(reconnectNow, delay);
   }
 
-  function reconnectNow(forceNewPeer) {
-    if (!role || !roomId) return;
-    if (conn && conn.open) return;
-    if (role === 'host') {
-      if (forceNewPeer || !peer || peer.destroyed) openPeer(roomId);
-      else if (peer.disconnected) { try { peer.reconnect(); } catch (e) { openPeer(roomId); } }
-      // else: 호스트는 게스트가 다시 들어오길 기다림
-    } else {
-      if (forceNewPeer || !peer || peer.destroyed || peer.disconnected) openPeer();
-      else connectToHost();
-    }
-    // 다음 시도 예약 (연결되면 retries 초기화되며 무시됨)
+  function reconnectNow() {
+    if (!role || !roomId || linked) return;
+    openChannel();
     clearTimeout(retryTimer);
-    retryTimer = setTimeout(() => { if (!(conn && conn.open)) scheduleReconnect(false); }, 4000);
+    retryTimer = setTimeout(() => { if (!linked && !subscribed) scheduleReconnect(); }, 6000);
   }
 
   // 카톡 등으로 나갔다 돌아올 때 자동 재연결
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState !== 'visible' || !role) return;
-    if (conn && conn.open) {
-      // 겉보기엔 열려 있어도 죽은 연결일 수 있어 ping 확인
+    if (document.visibilityState !== 'visible' || !role || !ch) return;
+    if (linked) {
       safeSend({ type: 'ping' });
       clearTimeout(pongTimer);
       pongTimer = setTimeout(() => {
         setStatus('재연결 중…', 'bad');
-        if (conn) { try { conn.close(); } catch (e) {} conn = null; }
-        retries = 0; reconnectNow(true);
-      }, 2500);
+        retries = 0; reconnectNow2();
+      }, 3000);
     } else {
       setStatus('재연결 중…', 'bad');
-      retries = 0; reconnectNow(false);
+      retries = 0; reconnectNow2();
     }
   });
-  window.addEventListener('online', () => { if (role && !(conn && conn.open)) { retries = 0; reconnectNow(true); } });
+  function reconnectNow2() { linked = false; subscribed = false; openChannel(); }
+  window.addEventListener('online', () => { if (role && ch && !linked) { retries = 0; reconnectNow2(); } });
 
   function onData(d) {
     if (!d || !d.type) return;
@@ -545,7 +561,7 @@
       toast('위로 더 힘차게 휙! ↑', 1600);
       return;
     }
-    if (!conn || !conn.open) { toast('아직 상대와 연결이 안 됐어요. 잠시만요!'); return; }
+    if (!linked) { toast('아직 상대와 연결이 안 됐어요. 잠시만요!'); return; }
     // 속도 상한 / 최소 상승속도 보정
     const maxV = 3200;
     if (speed > maxV) { vx *= maxV / speed; vy *= maxV / speed; }
@@ -628,7 +644,7 @@
       if (SS.get('bjm_role') === 'host' && SS.get('bjm_room') === urlRoom) {
         role = 'host'; roomId = urlRoom; readNick();
         $('lobby-create').classList.add('hidden');
-        showShare(); openPeer(roomId);
+        showShare(); openChannel();
       } else {
         $('lobby-create').classList.add('hidden');
         $('lobby-join').classList.remove('hidden');
