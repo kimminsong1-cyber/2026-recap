@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="stylesheet" href="common.css" />
+  <script src="../track.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
@@ -86,6 +87,7 @@
       <a class="neo-btn lime" href="aeun.html">💥 액운 없애기 게임 하러 가기</a>
       <a class="neo-btn soft" href="../index.html?go=recap">📝 나의 2026 연말결산 하기</a>
     </div>
+    <div class="fb-foot"><a class="neo-btn" href="https://forms.gle/py9zujNtoCzZBe1Z8" target="_blank" rel="noopener" onclick="window.track&&track('feedback_click')">💬 사용 후기·피드백 남기기</a></div>
   </section>
 
   <!-- GIFT: SEND (비동기 링크) -->
@@ -112,6 +114,7 @@
     <div class="game-nav">
       <button id="g-back" class="neo-btn" type="button">← 처음으로</button>
     </div>
+    <div class="fb-foot"><a class="neo-btn" href="https://forms.gle/py9zujNtoCzZBe1Z8" target="_blank" rel="noopener" onclick="window.track&&track('feedback_click')">💬 사용 후기·피드백 남기기</a></div>
   </section>
 
   <!-- GIFT: RECEIVE -->
@@ -132,6 +135,7 @@
       <a class="neo-btn lime" href="aeun.html">💥 액운 없애기 게임 해보기</a>
       <a class="neo-btn soft" href="../index.html?go=recap">📝 나의 2026 연말결산 하기</a>
     </div>
+    <div class="fb-foot"><a class="neo-btn" href="https://forms.gle/py9zujNtoCzZBe1Z8" target="_blank" rel="noopener" onclick="window.track&&track('feedback_click')">💬 사용 후기·피드백 남기기</a></div>
   </section>
 
   <!-- GAME -->
@@ -246,6 +250,7 @@
   $('btn-create').onclick = () => {
     if (!sb) return toast('연결 라이브러리를 불러오지 못했어요. 새로고침해 주세요.');
     readNick();
+    window.track && track('room_create');
     role = 'host'; roomId = makeRoomId();
     SS.set('bjm_role', 'host'); SS.set('bjm_room', roomId);
     showShare();
@@ -259,6 +264,7 @@
       return toast('연결 라이브러리를 불러오지 못했어요. 새로고침해 주세요.');
     }
     readNick();
+    window.track && track('room_join');
     role = 'guest'; roomId = urlRoom;
     SS.set('bjm_role', 'guest'); SS.set('bjm_room', roomId);
     jbtn.disabled = true; jbtn.textContent = '연결 중…';
@@ -319,6 +325,7 @@
       retries = 0; clearTimeout(retryTimer); clearTimeout(busyTimer);
       connNote('');
       setStatus('연결됨 ✓', 'ok');
+      if (!inGame) window.track && track('room_connected');
       safeSend({ type: 'hello', nick: myNick });
       flushOutbox();
       if (!inGame) enterGame();
@@ -639,6 +646,7 @@
       xn: Math.min(1, Math.max(0, pouch.x / W)),
       vxn: pouch.vx / W, vyn: pouch.vy / H
     };
+    window.track && track('pouch_sent');
     if (!safeSend(payload)) { outbox.push(payload); toast('연결이 끊겨 있어요. 복구되면 자동으로 보낼게요 📡'); }
     sentCount++; updateCounter();
     pouch = null; mode = 'idle';
@@ -717,6 +725,7 @@
     const m = $('g-msg').value.trim().slice(0, 40);
     if (!m) return toast('덕담을 먼저 적어주세요 ✍️');
     myNick = n; SS.set('bjm_nick', n);
+    window.track && track('gift_make');
     const url = location.origin + location.pathname + '?gift=' + enc({ n, m });
     $('g-url').value = url;
     $('g-result').classList.remove('hidden');
@@ -739,12 +748,14 @@
     let opened = false;
     $('r-pouch').onclick = () => {
       if (opened) return; opened = true;
+      window.track && track('gift_open');
       $('r-stage').classList.add('hidden');
       $('r-msg').textContent = g.m;
       $('r-open').classList.remove('hidden');
       try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {}
     };
     $('r-reply').onclick = () => {
+      window.track && track('gift_reply');
       // 답례 작성 화면: 같은 페이지에서 보내기 화면으로 전환
       $('g-title').innerHTML = '🧧 ' + g.n.replace(/[<>&]/g, '') + '님께<br>답례 복주머니 보내기';
       $('g-nick').value = myNick; $('g-msg').value = rnd(BLESSINGS); $('g-result').classList.add('hidden');

@@ -9,10 +9,16 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="stylesheet" href="common.css" />
+  <script src="../track.js" defer></script>
   <style>
     body { background-image: linear-gradient(to right, rgba(22,22,22,.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(22,22,22,.045) 1px, transparent 1px); background-size: 22px 22px; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; }
     #kw-list .chip { background: var(--ink); color: var(--lime); }
+    .kwrow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 8px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; margin-bottom: 6px; }
+    .kwrow b { font-size: 13px; min-width: 56px; }
+    .kwrow select { font: inherit; font-size: 16px; font-weight: 800; border: 2px solid var(--ink); border-radius: 8px; padding: 4px 6px; background: #fff; }
+    .kwrow .thumb { width: 34px; height: 34px; border-radius: 8px; border: 2px solid var(--ink); object-fit: cover; }
+    .kwrow .mini { font-size: 12px; padding: 6px 9px; box-shadow: 2px 2px 0 var(--ink); }
 
     #play { position: relative; }
     #stage {
@@ -85,6 +91,12 @@
       <div style="margin:16px 0 6px;font-size:12px;font-weight:900">추천 액운 뱃지 (눌러서 추가/해제)</div>
       <div id="recs" class="row" style="gap:6px"></div>
 
+      <div id="kw-detail-wrap" class="hidden" style="margin-top:18px">
+        <div style="font-size:12px;font-weight:900">액운별 모양·사진 꾸미기 <span style="font-weight:700;color:#777">(선택)</span></div>
+        <div style="font-size:11px;font-weight:700;color:#777;margin:4px 0 8px">사진을 넣으면 그 위에 어두운 음영이 깔려서 글씨가 잘 보여요.</div>
+        <div id="kw-detail"></div>
+      </div>
+
       <button id="btn-start" class="neo-btn dark" style="width:100%;font-size:16px;padding:14px;margin-top:20px" disabled>💥 액운 털어내기 시작</button>
       <div id="start-note" style="font-size:11px;font-weight:700;color:#777;margin-top:8px;text-align:center">모바일에서는 시작 버튼을 누를 때 모션 센서 권한을 물어볼 수 있어요. 거절해도 터치만으로 끝까지 할 수 있어요.</div>
     </div>
@@ -93,6 +105,7 @@
       <a class="neo-btn lime" href="bokjumeoni.html">🧧 복주머니 주고받기 하러 가기</a>
       <a class="neo-btn soft" href="../index.html?go=recap">📝 나의 2026 연말결산 하기</a>
     </div>
+    <div class="fb-foot"><a class="neo-btn" href="https://forms.gle/py9zujNtoCzZBe1Z8" target="_blank" rel="noopener" onclick="window.track&&track('feedback_click')">💬 사용 후기·피드백 남기기</a></div>
   </section>
 
   <!-- PLAY -->
@@ -140,6 +153,7 @@
             <a class="neo-btn soft" href="../index.html?go=recap">📝 나의 2026 연말결산 하기</a>
             <a class="neo-btn" href="../index.html">🏠 홈으로</a>
           </div>
+          <div class="fb-foot"><a class="neo-btn" href="https://forms.gle/py9zujNtoCzZBe1Z8" target="_blank" rel="noopener" onclick="window.track&&track('feedback_click')">💬 사용 후기·피드백 남기기</a></div>
         </div>
       </div>
     </div>
@@ -162,6 +176,62 @@
   /* ============ SETUP ============ */
   const RECS = ['야근', '스트레스', '잔병치레', '텅장', '월요병', '인간관계', '늦잠', '미루기', '불면', '야식', '지각', '번아웃'];
   let keywords = [];
+  const SHAPES = [
+    { id: 'cloud', label: '☁️ 먹구름' }, { id: 'bolt', label: '⚡ 번개' }, { id: 'bomb', label: '💣 폭탄' },
+    { id: 'rock', label: '🪨 바위' }, { id: 'ghost', label: '👻 유령' }
+  ];
+  const kwMeta = {};    // { '야근': { shape:'cloud', img: HTMLImageElement|null, thumb: dataURL|null } }
+  const metaOf = k => (kwMeta[k] = kwMeta[k] || { shape: 'cloud', img: null, thumb: null });
+
+  function fileToImage(file) {
+    return new Promise((res, rej) => {
+      const fr = new FileReader();
+      fr.onerror = rej;
+      fr.onload = () => {
+        const im = new Image();
+        im.onerror = rej;
+        im.onload = () => {
+          const max = 420, sc = Math.min(1, max / Math.max(im.width, im.height));
+          const c = document.createElement('canvas'); c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc);
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          const url = c.toDataURL('image/jpeg', .82);
+          const out = new Image(); out.onload = () => res({ img: out, url }); out.src = url;
+        };
+        im.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+
+  function renderDetail() {
+    const wrap = $('kw-detail-wrap'), box = $('kw-detail');
+    wrap.classList.toggle('hidden', keywords.length === 0);
+    box.innerHTML = '';
+    keywords.forEach(k => {
+      const m = metaOf(k);
+      const row = document.createElement('div'); row.className = 'kwrow';
+      const name = document.createElement('b'); name.textContent = k; row.appendChild(name);
+      const sel = document.createElement('select');
+      SHAPES.forEach(s => { const o = document.createElement('option'); o.value = s.id; o.textContent = s.label; if (m.shape === s.id) o.selected = true; sel.appendChild(o); });
+      sel.onchange = () => { m.shape = sel.value; };
+      row.appendChild(sel);
+      if (m.thumb) { const th = document.createElement('img'); th.className = 'thumb'; th.src = m.thumb; row.appendChild(th); }
+      const lab = document.createElement('label'); lab.className = 'neo-btn mini'; lab.textContent = m.thumb ? '사진 바꾸기' : '📷 사진';
+      const fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.className = 'hidden';
+      fi.onchange = async () => {
+        const f = fi.files && fi.files[0]; if (!f) return;
+        try { const r = await fileToImage(f); m.img = r.img; m.thumb = r.url; renderDetail(); }
+        catch (e) { toast('사진을 불러오지 못했어요'); }
+      };
+      lab.appendChild(fi); row.appendChild(lab);
+      if (m.thumb) {
+        const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'neo-btn mini'; rm.textContent = '사진 빼기';
+        rm.onclick = () => { m.img = null; m.thumb = null; renderDetail(); };
+        row.appendChild(rm);
+      }
+      box.appendChild(row);
+    });
+  }
 
   function renderSetup() {
     $('kw-count').textContent = keywords.length;
@@ -180,6 +250,7 @@
       recs.appendChild(b);
     });
     $('btn-start').disabled = keywords.length < 3;
+    renderDetail();
   }
   function toggleKw(k) {
     const i = keywords.indexOf(k);
@@ -276,7 +347,7 @@
     const tw = ctx.measureText(text).width;
     const w = Math.max(120 * scale, Math.min(W * .6, tw + 64 * scale));
     const c = {
-      text, w, fs: Math.round(17 * scale), hp: MAX_HP,
+      text, w, fs: Math.round(17 * scale), hp: MAX_HP, shape: metaOf(text).shape, img: metaOf(text).img,
       x: W * ((i + .5) / n) + rnd(-20, 20),
       y: rnd(H * .22, H * .55),
       vx: rnd(-28, 28) || 20, vy: rnd(-12, 12),
@@ -295,6 +366,7 @@
     $('flash').classList.remove('on'); $('clover').classList.remove('show', 'out'); clearEnd();
     resize();
     total = keywords.length;
+    window.track && track('g2_start');
     clouds = keywords.map((k, i) => makeCloud(k, i, keywords.length));
     debris = []; phase = 'play';
     setBanner('☁️ 액운 덩어리를 마구 두드려 깨부수세요!', '폰을 흔들면 모든 덩어리에 한꺼번에 금이 가요');
@@ -376,7 +448,8 @@
   let swipe = null;
   function pos(e) { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() }; }
   function hit(c, p) {
-    const dx = (p.x - c.x) / (c.w * .55), dy = (p.y - c.y) / (c.w * .38);
+    const k = c.shape === 'bolt' ? .75 : 1;
+    const dx = (p.x - c.x) / (c.w * .55 * k), dy = (p.y - c.y) / (c.w * .38 / k * (c.shape === 'bolt' ? 1.1 : 1));
     return dx * dx + dy * dy <= 1;
   }
   cv.addEventListener('pointerdown', e => {
@@ -467,23 +540,61 @@
     if (phase === 'sweep' && debris.length === 0) finish();
   }
 
-  function cloudPath(c, w) {
-    const arcs = [[-.30, .04, .19], [-.10, -.10, .23], [.14, -.08, .21], [.32, .05, .18], [0, .08, .24]];
+  function shapePath(shape, w) {
+    const X = v => v * w;
     ctx.beginPath();
-    arcs.forEach(a => { ctx.moveTo(a[0] * w + a[2] * w, a[1] * w); ctx.arc(a[0] * w, a[1] * w, a[2] * w, 0, Math.PI * 2); });
+    if (shape === 'bolt') {
+      const pts = [[-.04, -.42], [-.36, .04], [-.08, .04], [-.2, .42], [.38, -.1], [.06, -.1], [.24, -.42]];
+      pts.forEach((q, i) => i ? ctx.lineTo(X(q[0] * 1.15), X(q[1])) : ctx.moveTo(X(q[0] * 1.15), X(q[1])));
+      ctx.closePath();
+    } else if (shape === 'bomb') {
+      ctx.arc(0, X(.08), X(.32), 0, Math.PI * 2);
+      ctx.moveTo(X(-.08), X(-.2)); ctx.rect(X(-.08), X(-.3), X(.16), X(.12));
+      ctx.moveTo(X(.1), X(-.3)); ctx.quadraticCurveTo(X(.2), X(-.42), X(.3), X(-.34));
+    } else if (shape === 'rock') {
+      const pts = [[-.42, .2], [-.34, -.12], [-.12, -.32], [.16, -.3], [.38, -.1], [.44, .2], [.2, .32], [-.2, .32]];
+      pts.forEach((q, i) => i ? ctx.lineTo(X(q[0]), X(q[1])) : ctx.moveTo(X(q[0]), X(q[1])));
+      ctx.closePath();
+    } else if (shape === 'ghost') {
+      ctx.moveTo(X(-.3), X(.34)); ctx.lineTo(X(-.3), X(-.02));
+      ctx.arc(0, X(-.02), X(.3), Math.PI, 0, false);
+      ctx.lineTo(X(.3), X(.34));
+      ctx.quadraticCurveTo(X(.2), X(.22), X(.1), X(.34));
+      ctx.quadraticCurveTo(0, X(.22), X(-.1), X(.34));
+      ctx.quadraticCurveTo(X(-.2), X(.22), X(-.3), X(.34));
+      ctx.closePath();
+    } else {   // cloud
+      const arcs = [[-.30, .04, .19], [-.10, -.10, .23], [.14, -.08, .21], [.32, .05, .18], [0, .08, .24]];
+      arcs.forEach(a => { ctx.moveTo(a[0] * w + a[2] * w, a[1] * w); ctx.arc(a[0] * w, a[1] * w, a[2] * w, 0, Math.PI * 2); });
+    }
   }
+  const BODY = {
+    cloud: ['#6a6a82', '#3c3c4e'], bolt: ['#5b4bb0', '#2b2160'], bomb: ['#4a4a55', '#1d1d26'],
+    rock: ['#7a6c60', '#463b33'], ghost: ['#8a8aa6', '#4a4a64']
+  };
 
   function drawCloud(c) {
     const jitter = c.wob > 0 ? (Math.random() - .5) * 8 * (c.wob / .28) : 0;
     ctx.save();
     ctx.translate(c.x + jitter, c.y + (c.wob > 0 ? (Math.random() - .5) * 5 : 0));
     // outline
-    cloudPath(c, c.w);
-    ctx.lineWidth = 7; ctx.strokeStyle = '#0b0b12'; ctx.lineJoin = 'round'; ctx.stroke();
+    shapePath(c.shape, c.w);
+    ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(11,11,18,.7)'; ctx.lineJoin = 'round'; ctx.stroke();
     // body
+    const col = BODY[c.shape] || BODY.cloud;
     const g = ctx.createLinearGradient(0, -c.w * .33, 0, c.w * .32);
-    g.addColorStop(0, '#6a6a82'); g.addColorStop(1, '#3c3c4e');
+    g.addColorStop(0, col[0]); g.addColorStop(1, col[1]);
     ctx.fillStyle = g; ctx.fill();
+    // 사진: 모양 안에 꽉 채우고 어두운 음영을 깔아 글씨가 잘 보이게
+    if (c.img) {
+      ctx.save();
+      shapePath(c.shape, c.w); ctx.clip();
+      const bw = c.w * .95, bh = c.w * .85, iw = c.img.width, ih = c.img.height;
+      const sc = Math.max(bw / iw, bh / ih);
+      ctx.drawImage(c.img, -iw * sc / 2, -ih * sc / 2 + c.w * .02, iw * sc, ih * sc);
+      ctx.fillStyle = 'rgba(10,10,18,.52)'; ctx.fillRect(-c.w * .6, -c.w * .6, c.w * 1.2, c.w * 1.2);
+      ctx.restore();
+    }
     // cracks
     const n = MAX_HP - c.hp;
     ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -495,10 +606,12 @@
       ctx.beginPath(); pts.forEach((q, k) => k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke();
     }
     // label
+    const ly = c.shape === 'bomb' ? c.w * .1 : (c.shape === 'ghost' ? c.w * .02 : c.w * .02);
     ctx.font = '900 ' + c.fs + 'px "Pretendard Variable", Pretendard, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.lineWidth = 4; ctx.strokeStyle = '#0b0b12'; ctx.strokeText(c.text, 0, c.w * .02, c.w * .8);
-    ctx.fillStyle = '#fff'; ctx.fillText(c.text, 0, c.w * .02, c.w * .8);
+    const maxTw = (c.shape === 'bolt' ? .5 : (c.shape === 'rock' ? .7 : .6)) * c.w;
+    ctx.lineWidth = 4; ctx.strokeStyle = '#0b0b12'; ctx.strokeText(c.text, 0, ly, maxTw);
+    ctx.fillStyle = '#fff'; ctx.fillText(c.text, 0, ly, maxTw);
     ctx.restore();
   }
 
@@ -554,6 +667,7 @@
     vib([100, 50, 100]);
     stage.classList.add('dawn');                       // 1) 새해 아침 햇살
     luckLine = pick(LUCKS); stopCardAnim(true);
+    window.track && track('g2_clear');
     const fontTxt = keywords.join('') + '새해 행운 부적 액운 소멸 인증서' + LUCKS.join('');
     Promise.all([900, 700, 800].map(w => document.fonts.load(w + ' 40px "Pretendard Variable"', fontTxt))).catch(() => {}).then(buildCard);
     later(() => { $('flash').classList.add('on'); }, 1800);   // 2) 밝은 기운이 번지고
@@ -696,6 +810,7 @@
 
   $('btn-save').onclick = () => {
     if (!cardCanvas) return;
+    window.track && track('g2_save');
     cardCanvas.toBlob(async blob => {
       if (!blob) return toast('이미지 생성에 실패했어요');
       const file = new File([blob], 'lucky-charm.png', { type: 'image/png' });

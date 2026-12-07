@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>RECAP 관리자</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <style>
+    :root { --paper:#F7F5EE; --ink:#161616; --pink:#FF4D8D; --lime:#D9F950; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font-family:'Pretendard Variable',Pretendard,-apple-system,sans-serif; -webkit-text-size-adjust:100%; }
+    .wrap { max-width: 880px; margin: 0 auto; padding: 18px 16px 60px; }
+    .box { background:#fff; border:2px solid var(--ink); border-radius:16px; box-shadow:4px 4px 0 var(--ink); padding:16px; }
+    .btn { font:inherit; font-weight:900; font-size:13px; background:#fff; color:var(--ink); border:2px solid var(--ink); border-radius:10px; padding:8px 12px; cursor:pointer; box-shadow:2px 2px 0 var(--ink); }
+    .btn.dark { background:var(--ink); color:var(--lime); }
+    .btn.on { background:var(--lime); }
+    input { font:inherit; font-size:16px; font-weight:700; padding:12px; border:2px solid var(--ink); border-radius:10px; width:100%; }
+    h1 { font-size:22px; margin:0; font-weight:900; }
+    h2 { font-size:15px; margin:0 0 12px; font-weight:900; }
+    .muted { color:#777; font-size:12px; font-weight:700; }
+    .hidden { display:none !important; }
+    .head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+    .kpis { display:grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:16px; }
+    .kpi .n { font-size:30px; font-weight:900; line-height:1.1; }
+    .kpi .l { font-size:12px; font-weight:800; color:#555; margin-top:4px; }
+    .grid2 { display:grid; grid-template-columns: 1fr; gap:16px; margin-bottom:16px; }
+    @media (min-width: 760px) { .grid2 { grid-template-columns: 1fr 1fr; } }
+    .bars { display:flex; align-items:flex-end; gap:3px; height:140px; }
+    .bars .b { flex:1; background:var(--pink); border:1.5px solid var(--ink); border-radius:4px 4px 0 0; min-height:2px; position:relative; }
+    .bars .b.s { background:var(--lime); }
+    .axis { display:flex; justify-content:space-between; font-size:10px; font-weight:800; color:#777; margin-top:4px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { text-align:left; padding:8px 6px; border-bottom:1px solid #e5e2d8; font-weight:700; }
+    th { font-size:11px; color:#777; font-weight:800; }
+    td.num { text-align:right; font-variant-numeric: tabular-nums; }
+    .bar-cell { position:relative; height:18px; background:#f1eee3; border-radius:6px; overflow:hidden; min-width:80px; }
+    .bar-cell i { position:absolute; left:0; top:0; bottom:0; background:var(--lime); border-right:2px solid var(--ink); }
+    .legend { display:flex; gap:12px; font-size:11px; font-weight:800; margin-bottom:8px; }
+    .dot { display:inline-block; width:10px; height:10px; border:1.5px solid var(--ink); border-radius:3px; margin-right:4px; vertical-align:-1px; }
+    .err { color:#d6246b; font-weight:800; font-size:13px; line-height:1.6; margin-top:10px; white-space:pre-wrap; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 로그인 -->
+  <div id="login" class="box" style="max-width:380px;margin:18vh auto 0">
+    <h1>🔒 RECAP 관리자</h1>
+    <div class="muted" style="margin:6px 0 14px">암호를 입력하면 이용 통계가 보여요.</div>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="암호" />
+    <button id="go" class="btn dark" style="width:100%;margin-top:10px;padding:12px">들어가기</button>
+    <div id="login-err" class="err"></div>
+  </div>
+
+  <!-- 대시보드 -->
+  <div id="dash" class="hidden">
+    <div class="head">
+      <div>
+        <h1>📊 2026 RECAP 이용 현황</h1>
+        <div class="muted" id="asof"></div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <button class="btn range" data-d="7">7일</button>
+        <button class="btn range" data-d="30">30일</button>
+        <button class="btn range" data-d="90">90일</button>
+        <button id="refresh" class="btn dark">🔄 새로고침</button>
+        <button id="logout" class="btn">나가기</button>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="box kpi"><div class="n" id="k-visitors">-</div><div class="l">방문자 수 (고유 기기)</div></div>
+      <div class="box kpi"><div class="n" id="k-sessions">-</div><div class="l">방문 횟수 (세션)</div></div>
+      <div class="box kpi"><div class="n" id="k-pv">-</div><div class="l">페이지 조회 수</div></div>
+      <div class="box kpi"><div class="n" id="k-avg">-</div><div class="l">평균 체류 시간</div></div>
+      <div class="box kpi"><div class="n" id="k-med">-</div><div class="l">중앙값 체류 시간</div></div>
+    </div>
+
+    <div class="box" style="margin-bottom:16px">
+      <h2>📅 일별 방문 추이</h2>
+      <div class="legend"><span><span class="dot" style="background:var(--pink)"></span>방문자</span><span><span class="dot" style="background:var(--lime)"></span>세션</span></div>
+      <div id="daily" class="bars"></div>
+      <div id="daily-axis" class="axis"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="box">
+        <h2>🧩 기능별 이용자 수</h2>
+        <table id="feat"><thead><tr><th>기능</th><th class="num">이용자</th><th class="num">횟수</th><th style="width:34%"></th></tr></thead><tbody></tbody></table>
+      </div>
+      <div class="box">
+        <h2>📄 페이지별 현황</h2>
+        <table id="pages"><thead><tr><th>페이지</th><th class="num">조회</th><th class="num">방문자</th><th class="num">평균 체류</th></tr></thead><tbody></tbody></table>
+        <h2 style="margin-top:18px">🕒 시간대별 접속 (한국 시간)</h2>
+        <div id="hourly" class="bars" style="height:90px"></div>
+        <div class="axis"><span>0시</span><span>6시</span><span>12시</span><span>18시</span><span>23시</span></div>
+      </div>
+    </div>
+    <div class="muted">* 방문자는 기기(브라우저) 기준이라 같은 사람이 폰·PC로 들어오면 2명으로 집계돼요. 체류 시간은 화면을 보고 있던 시간만 합산해요. 로컬 테스트와 이 관리자 페이지는 집계에서 제외돼요.</div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var URL_BASE = 'https://qeqgdsgxebvwpezprtrp.supabase.co';
+  var KEY = 'sb_publishable_OAh5n_xBL1OPcObcgmJ29w_8h4SsVpB';
+  var $ = function (id) { return document.getElementById(id); };
+  var days = 30;
+
+  var FEATURES = {
+    step_0: '연말결산 시작 화면', step_1: '월별 텐션 곡선 작성', step_2: '챕터 문답 작성', step_3: '결과 페이지 보기',
+    recap_saved: '연말결산 저장·공유 링크 생성', player_open: '🎬 리캡 영상 재생', player_finish: '🎬 리캡 영상 끝까지 시청', card_save: '카드 이미지 저장',
+    comment_add: '댓글 작성', reply_add: '답글 작성', stamp: '도장 찍기', edit_part: '결과에서 파트 수정',
+    mode_feed: '전체 피드 보기', mode_story: '스토리 뷰 보기', feedback_click: '피드백 폼 클릭',
+    room_create: '🧧 실시간 방 만들기', room_join: '🧧 실시간 방 입장 시도', room_connected: '🧧 실시간 연결 성공', pouch_sent: '🧧 복주머니 던지기',
+    gift_make: '💌 링크 복주머니 만들기', gift_open: '💌 링크 복주머니 열어봄', gift_reply: '💌 답례 보내기',
+    g2_start: '💥 액운 게임 시작', g2_clear: '💥 액운 게임 클리어', g2_save: '💥 부적 이미지 저장'
+  };
+  var PAGES = { '/': '홈 · 연말결산', '/games/bokjumeoni.html': '복주머니 게임', '/games/aeun.html': '액운 없애기 게임' };
+
+  function fmtSec(s) { s = Math.round(Number(s) || 0); if (s < 60) return s + '초'; var m = Math.floor(s / 60); return m + '분 ' + (s % 60) + '초'; }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function num(n) { return Number(n || 0).toLocaleString('ko-KR'); }
+
+  async function load(pw) {
+    var r = await fetch(URL_BASE + '/rest/v1/rpc/admin_stats', {
+      method: 'POST',
+      headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_pw: pw, p_days: days })
+    });
+    if (r.ok) return r.json();
+    var t = ''; try { t = await r.text(); } catch (e) {}
+    if (/unauthorized/i.test(t)) throw new Error('암호가 맞지 않아요.');
+    if (r.status === 404 || /function|schema cache/i.test(t)) throw new Error('통계 DB가 아직 설정되지 않았어요.\nSupabase SQL Editor에서 설정 SQL을 한 번 실행해 주세요.');
+    throw new Error('불러오지 못했어요. (' + r.status + ') 잠시 후 다시 시도해 주세요.');
+  }
+
+  function bars(el, vals, max, cls) {
+    el.innerHTML = vals.map(function (v) { return '<div class="b ' + (cls || '') + '" style="height:' + Math.max(2, (v / Math.max(1, max)) * 100) + '%" title="' + v + '"></div>'; }).join('');
+  }
+
+  function render(d) {
+    $('k-visitors').textContent = num(d.totals.visitors);
+    $('k-sessions').textContent = num(d.totals.sessions);
+    $('k-pv').textContent = num(d.totals.pageviews);
+    $('k-avg').textContent = d.dwell.sessions ? fmtSec(d.dwell.avg_sec) : '-';
+    $('k-med').textContent = d.dwell.sessions ? fmtSec(d.dwell.median_sec) : '-';
+
+    // 일별 (빈 날짜 채우기)
+    var map = {}; d.daily.forEach(function (x) { map[x.day] = x; });
+    var list = [], now = new Date();
+    for (var i = days - 1; i >= 0; i--) {
+      var dt = new Date(now.getTime() - i * 86400000);
+      var key = new Date(dt.getTime() + 9 * 3600000).toISOString().slice(0, 10);
+      list.push({ day: key, v: map[key] ? map[key].visitors : 0, s: map[key] ? map[key].sessions : 0 });
+    }
+    var max = Math.max.apply(null, list.map(function (x) { return Math.max(x.v, x.s); }).concat([1]));
+    $('daily').innerHTML = list.map(function (x) {
+      return '<div style="flex:1;display:flex;align-items:flex-end;gap:1px;height:100%" title="' + x.day + ' · 방문자 ' + x.v + ' / 세션 ' + x.s + '">'
+        + '<div class="b" style="height:' + Math.max(2, x.v / max * 100) + '%"></div><div class="b s" style="height:' + Math.max(2, x.s / max * 100) + '%"></div></div>';
+    }).join('');
+    $('daily-axis').innerHTML = '<span>' + list[0].day.slice(5) + '</span><span>' + list[Math.floor(list.length / 2)].day.slice(5) + '</span><span>' + list[list.length - 1].day.slice(5) + ' (오늘)</span>';
+
+    // 기능
+    var fmax = Math.max.apply(null, d.features.map(function (f) { return f.users; }).concat([1]));
+    $('feat').querySelector('tbody').innerHTML = d.features.length ? d.features.map(function (f) {
+      return '<tr><td>' + esc(FEATURES[f.name] || f.name) + '</td><td class="num">' + num(f.users) + '</td><td class="num">' + num(f.hits) + '</td><td><div class="bar-cell"><i style="width:' + (f.users / fmax * 100) + '%"></i></div></td></tr>';
+    }).join('') : '<tr><td colspan="4" class="muted">아직 기록이 없어요.</td></tr>';
+
+    // 페이지
+    $('pages').querySelector('tbody').innerHTML = d.pages.length ? d.pages.map(function (p) {
+      return '<tr><td>' + esc(PAGES[p.page] || p.page) + '</td><td class="num">' + num(p.views) + '</td><td class="num">' + num(p.users) + '</td><td class="num">' + (p.avg_dwell_sec ? fmtSec(p.avg_dwell_sec) : '-') + '</td></tr>';
+    }).join('') : '<tr><td colspan="4" class="muted">아직 기록이 없어요.</td></tr>';
+
+    // 시간대
+    var hv = new Array(24).fill(0); d.hourly.forEach(function (h) { hv[h.hour] = h.sessions; });
+    bars($('hourly'), hv, Math.max.apply(null, hv.concat([1])), '');
+    $('asof').textContent = '최근 ' + days + '일 · ' + new Date().toLocaleString('ko-KR') + ' 기준';
+  }
+
+  async function show(pw, silent) {
+    $('login-err').textContent = '';
+    try {
+      var d = await load(pw);
+      try { sessionStorage.setItem('adm_pw', pw); } catch (e) {}
+      $('login').classList.add('hidden'); $('dash').classList.remove('hidden');
+      document.querySelectorAll('.range').forEach(function (b) { b.classList.toggle('on', Number(b.dataset.d) === days); });
+      render(d);
+    } catch (e) {
+      $('login').classList.remove('hidden'); $('dash').classList.add('hidden');
+      if (!silent) $('login-err').textContent = e.message;
+      try { sessionStorage.removeItem('adm_pw'); } catch (x) {}
+    }
+  }
+
+  $('go').onclick = function () { var v = $('pw').value; if (v) show(v); };
+  $('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('go').click(); });
+  $('refresh').onclick = function () { var p = sessionStorage.getItem('adm_pw'); if (p) show(p); };
+  $('logout').onclick = function () { try { sessionStorage.removeItem('adm_pw'); } catch (e) {} location.reload(); };
+  document.querySelectorAll('.range').forEach(function (b) { b.onclick = function () { days = Number(b.dataset.d); var p = sessionStorage.getItem('adm_pw'); if (p) show(p); }; });
+  try { var saved = sessionStorage.getItem('adm_pw'); if (saved) show(saved, true); } catch (e) {}
+})();
+</script>
+</body>
+</html>
