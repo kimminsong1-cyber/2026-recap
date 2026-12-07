@@ -90,7 +90,9 @@
 
   var D = function () { return ''; }; // 떠다니는 캐릭터 스티커는 사용하지 않음 (인물은 예시 사진 안에서만)
   var mk = function (t, hl) { return '<mark class="rp-mk" style="--hl:' + (hl || '#FFB8D2') + '">' + t + '</mark>'; };
+  var LAST = null;
   function cardHtml(o) {
+    LAST = o.m || null;
     return '<div class="rp-card" ' + (o.cap ? 'id="rp-cap" ' : '') + 'style="background:' + o.bg + ';--hl:' + o.hl + '"><i class="tape"></i>'
       + '<div class="hd"><div class="ct">' + o.title + '</div><div class="dd">' + D(o.kind, o.dh || 98) + '</div></div>'
       + '<div class="cs">' + o.sub + '</div>' + o.body
@@ -133,17 +135,20 @@
         if (m.score === null || m.score === undefined) return;
         pts.push([pad + (W - pad * 2) * (i / 11), H - pad - (H - pad * 2) * ((m.score - 1) / 9)]);
       });
+      var rawNick = state.nickname || '익명의 갓생러';
+      var cn = pts.map(function (q) { return [(q[0] - pad) / (W - pad * 2), (q[1] - pad) / (H - pad * 2)]; });
       var path = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
       var dots = pts.map(function (p) { return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4.5" fill="#FF4D8D" stroke="#161616" stroke-width="2"/>'; }).join('');
       S.push({
         key: 'curve', save: 'tension', theme: 'sky', dur: 6000,
         html: cardHtml({
           cap: true, bg: '#FFFFFF', hl: '#D9F950', kind: 'music', tag: nick,
+          m: { bg: '#FFFFFF', hl: '#D9F950', t2: 'MY TENSION', sub: rawNick + '님의 월별 텐션 곡선', tag: rawNick, curve: cn, items: [{ l: '평균 텐션', v: avg.toFixed(1) + ' / 10점' }] },
           title: '2026<br><span>MY TENSION</span>', sub: nick + '님의 월별 텐션 곡선',
           body: '<div style="background:#FAF8F2;border:2px solid #161616;border-radius:14px;padding:10px"><svg viewBox="0 0 ' + W + ' ' + H + '" width="100%"><path d="' + path + '" fill="none" stroke="#161616" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>' + dots + '</svg>'
             + '<div style="display:flex;justify-content:space-between;font-size:10px;font-weight:800;color:#777;margin-top:2px"><span>JAN</span><span>JUN</span><span>DEC</span></div></div>'
             + '<div class="qa" style="animation-delay:.5s"><div class="ql">평균 텐션</div><div class="qv">' + avg.toFixed(1) + ' / 10점</div></div>'
-        })
+        }), card: LAST
       });
     }
 
@@ -182,11 +187,13 @@
         key: 'sec_' + sec.id, save: sec.shortTitle, dur: Math.min(9500, 5200 + chars * 35), theme: theme,
         html: cardHtml({
           cap: true, bg: th.bg, hl: th.hl, kind: window.Doodle ? Doodle.kindFor(sec.id) : 'wave', tag: 'CHAPTER ' + esc(sec.num),
+          m: { bg: th.bg, hl: th.hl, t2: sec.isCustom ? meta.title : 'MY ' + (sec.shortTitle || '').toUpperCase(), sub: (sec.isCustom ? '' : meta.title + ' · ') + (state.nickname || '익명의 갓생러'), tag: 'CHAPTER ' + sec.num, photo: photo || null,
+            items: items.map(function (it) { return { l: it.label.replace(/^Q[0-9]+[.][ ]*/, ''), v: it.answer }; }) },
           title: sec.isCustom ? '2026<br><span>' + esc(meta.title) + '</span>' : '2026<br><span>MY ' + esc((sec.shortTitle || '').toUpperCase()) + '</span>', sub: (sec.isCustom ? '' : esc(meta.title) + ' · ') + nick,
           body: (photo ? imgTag(photo) : '') + items.map(function (it, i) {
             return '<div class="qa" style="animation-delay:' + (0.5 + i * 0.4) + 's"><div class="ql">' + esc(it.label.replace(/^Q\d+\.\s*/, '')) + '</div><div class="qv">' + esc(it.answer) + '</div></div>';
           }).join('')
-        })
+        }), card: LAST
       });
     });
 
@@ -211,10 +218,12 @@
       key: 'final', save: 'recap', final: true, dur: 0, theme: 'lime',
       html: cardHtml({
         cap: true, bg: '#FFFFFF', hl: '#FFB8D2', kind: 'star', tag: String((new Date()).getFullYear()), dh: 110,
+        m: { bg: '#FFFFFF', hl: '#FFB8D2', t2: 'MY RECAP', sub: (state.nickname || '익명의 갓생러') + '님의 한 해', tag: String((new Date()).getFullYear()),
+          items: (avg !== null ? [{ l: '평균 텐션', v: avg.toFixed(1) + ' / 10점' }] : []).concat([{ l: '기록한 챕터', v: secList.length ? secList.map(function (x) { return x.shortTitle; }).join(' · ') : '아직 없어요' }]) },
         title: '2026<br><span>MY RECAP</span>', sub: nick + '님의 한 해',
         body: (avg !== null ? '<div class="qa" style="animation-delay:.4s"><div class="ql">평균 텐션</div><div class="qv">' + avg.toFixed(1) + ' / 10점</div></div>' : '')
           + '<div class="qa" style="animation-delay:.8s"><div class="ql">기록한 챕터</div><div class="qv">' + (secList.length ? secList.map(function (x) { return esc(x.shortTitle); }).join(' · ') : '아직 없어요') + '</div></div>'
-      })
+      }), card: LAST
     });
     return S;
   }
@@ -302,23 +311,173 @@
   function next() { if (idx < slides.length - 1) go(idx + 1); }
   function prev() { go(idx > 0 ? idx - 1 : 0); }
 
-  function loadH2C() {
-    return new Promise(function (res, rej) {
-      if (window.html2canvas) return res(window.html2canvas);
-      var sc = document.createElement('script');
-      sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
-      sc.onload = function () { res(window.html2canvas); }; sc.onerror = rej;
-      document.head.appendChild(sc);
-    });
+  /* ---------- 카드 이미지 저장: 1080×1920 캔버스에 직접 그림 (폰트·정렬이 기기마다 흔들리지 않게) ---------- */
+  var FF = '"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif';
+  var MONO = '"IBM Plex Mono",ui-monospace,"Pretendard Variable",Pretendard,sans-serif';
+  var CW = 1080, CH = 1920, KX = CW / 390, KY = CH / 844;
+  var INKC = '#161616';
+
+  function rr(c, x, y, w, h, r) {
+    c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
   }
+  // 단어 단위 줄바꿈(한글은 어절 단위). 한 단어가 너무 길 때만 글자 단위로 자름
+  function wrapText(c, text, maxW) {
+    var out = [], NL = String.fromCharCode(10);
+    String(text || '').split(NL).forEach(function (para) {
+      var words = para.split(' '), line = '';
+      words.forEach(function (w) {
+        var t = line ? line + ' ' + w : w;
+        if (c.measureText(t).width <= maxW) { line = t; return; }
+        if (line) { out.push(line); line = ''; }
+        if (c.measureText(w).width <= maxW) { line = w; return; }
+        var cur = '';
+        for (var i = 0; i < w.length; i++) {
+          var t2 = cur + w.charAt(i);
+          if (c.measureText(t2).width > maxW && cur) { out.push(cur); cur = w.charAt(i); } else cur = t2;
+        }
+        line = cur;
+      });
+      out.push(line);
+    });
+    return out;
+  }
+  function loadImg(src) {
+    return new Promise(function (res) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = function () { res(null); }; i.src = src; });
+  }
+  function star4(c, x, y, r) {
+    c.beginPath(); c.moveTo(x, y - r); c.quadraticCurveTo(x, y, x + r, y); c.quadraticCurveTo(x, y, x, y + r); c.quadraticCurveTo(x, y, x - r, y); c.quadraticCurveTo(x, y, x, y - r); c.closePath(); c.fill();
+  }
+
+  function drawBg(c, theme, i) {
+    c.fillStyle = PALETTE[theme] || '#F7F5EE'; c.fillRect(0, 0, CW, CH);
+    var dark = theme === 'ink' || theme === 'pink';
+    c.strokeStyle = dark ? 'rgba(255,255,255,.09)' : 'rgba(22,22,22,.07)'; c.lineWidth = 2;
+    var g = 22 * KX * 0.8, x, y;
+    for (x = 0; x <= CW; x += g) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, CH); c.stroke(); }
+    for (y = 0; y <= CH; y += g) { c.beginPath(); c.moveTo(0, y); c.lineTo(CW, y); c.stroke(); }
+    var cols = ['#FF4D8D', '#D9F950', '#9BE7F0', '#FFF4C2'].filter(function (cc) { return cc !== PALETTE[theme]; });
+    // shapesFor 와 같은 배치 (top/left/right/bottom: px, 크기: px)
+    var sets = [
+      [{ t: 96, r: -34, w: 120 }, { b: 150, l: -40, w: 110 }, { tp: .38, l: 14, w: 38 }],
+      [{ t: 110, l: -30, w: 100 }, { tp: .44, r: -24, w: 84 }, { b: 170, r: 22, w: 44 }],
+      [{ b: 160, r: -36, w: 124 }, { t: 100, l: 20, w: 46 }, { tp: .46, l: -30, w: 90 }]
+    ][i % 3];
+    sets.forEach(function (s, k) {
+      var w = s.w * KX, px = s.l !== undefined ? s.l * KX : CW - s.r * KX - w;
+      var py = s.t !== undefined ? s.t * KY : (s.tp !== undefined ? s.tp * CH : CH - s.b * KY - w);
+      c.save();
+      c.translate(px + w / 2, py + w / 2);
+      if (k === 2) c.rotate(12 * Math.PI / 180);
+      c.fillStyle = INKC;
+      if (k === 2) { rr(c, -w / 2 + 11, -w / 2 + 11, w, w, 18 * KX); c.fill(); } else { c.beginPath(); c.arc(11, 11, w / 2, 0, 7); c.fill(); }
+      c.fillStyle = cols[k % cols.length]; c.strokeStyle = INKC; c.lineWidth = 7;
+      if (k === 2) { rr(c, -w / 2, -w / 2, w, w, 18 * KX); } else { c.beginPath(); c.arc(0, 0, w / 2, 0, 7); }
+      c.fill(); c.stroke(); c.restore();
+    });
+    c.fillStyle = dark && theme === 'ink' ? '#D9F950' : INKC;
+    star4(c, CW * .12 + 30, CH * .19, 30); star4(c, CW * .9 - 30, CH * .64, 30); star4(c, CW * .84, CH * .34, 20);
+  }
+
+  // 카드 레이아웃: draw=false 면 높이만 계산
+  function layoutCard(c, m, f, X, Y, draw, imgs) {
+    var W = 900, pad = 58 * f, ix = X + pad, iw = W - pad * 2, y = Y + pad;
+    c.textBaseline = 'middle'; c.textAlign = 'left';
+    function text(t, x, yy, font, color) { if (!draw) return; c.font = font; c.fillStyle = color; c.fillText(t, x, yy); }
+    // 제목
+    var ts = 92 * f, lh = ts * 1.08;
+    text('2026', ix, y + lh / 2, '800 ' + ts + 'px ' + FF, INKC);
+    y += lh;
+    c.font = '800 ' + ts + 'px ' + FF;
+    var t2w = c.measureText(m.t2).width;
+    if (draw) { c.fillStyle = m.hl; c.fillRect(ix - 8 * f, y + lh * .56, Math.min(t2w, iw) + 16 * f, lh * .44); }
+    var t2lines = [m.t2];
+    if (t2w > iw) { c.font = '800 ' + ts + 'px ' + FF; t2lines = wrapText(c, m.t2, iw); }
+    t2lines.forEach(function (l) { text(l, ix, y + lh / 2, '800 ' + ts + 'px ' + FF, INKC); y += lh; });
+    y += 14 * f;
+    // 서브 알약
+    var ss = 30 * f; c.font = '700 ' + ss + 'px ' + FF;
+    var sw = Math.min(iw, c.measureText(m.sub).width + 70 * f), sh = ss * 2.2;
+    if (draw) { rr(c, ix, y, sw, sh, sh / 2); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = INKC; c.lineWidth = 4.5; c.stroke(); }
+    text(m.sub, ix + 35 * f, y + sh / 2, '700 ' + ss + 'px ' + FF, INKC);
+    y += sh + 34 * f;
+    // 사진
+    if (imgs.photo) {
+      var ph = iw * 10 / 16;
+      if (draw) {
+        var im = imgs.photo, p = m.photo || {};
+        c.save(); rr(c, ix, y, iw, ph, 34 * f); c.clip(); c.fillStyle = INKC; c.fillRect(ix, y, iw, ph);
+        var fx = (p.x == null ? 50 : p.x) / 100, fy = (p.y == null ? 50 : p.y) / 100, z = (p.scale || 100) / 100;
+        c.translate(ix + fx * iw, y + fy * ph); c.scale(z, z); c.translate(-(ix + fx * iw), -(y + fy * ph));
+        var r = p.fit === 'contain' ? Math.min(iw / im.width, ph / im.height) : Math.max(iw / im.width, ph / im.height);
+        var dw = im.width * r, dh = im.height * r;
+        c.drawImage(im, ix + (iw - dw) * fx, y + (ph - dh) * fy, dw, dh);
+        c.restore();
+        c.strokeStyle = INKC; c.lineWidth = 5.5; rr(c, ix, y, iw, ph, 34 * f); c.stroke();
+      }
+      y += ph + 18 * f;
+    }
+    // 텐션 곡선
+    if (m.curve) {
+      var bh = 330 * f;
+      if (draw) {
+        rr(c, ix, y, iw, bh, 34 * f); c.fillStyle = '#FAF8F2'; c.fill(); c.strokeStyle = INKC; c.lineWidth = 5.5; c.stroke();
+        var gx = ix + 40 * f, gy = y + 36 * f, gw = iw - 80 * f, gh = bh - 110 * f;
+        c.beginPath();
+        m.curve.forEach(function (q, k) { var px = gx + gw * q[0], py = gy + gh * q[1]; if (k) c.lineTo(px, py); else c.moveTo(px, py); });
+        c.strokeStyle = INKC; c.lineWidth = 10; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke();
+        m.curve.forEach(function (q) { c.beginPath(); c.arc(gx + gw * q[0], gy + gh * q[1], 13 * f, 0, 7); c.fillStyle = '#FF4D8D'; c.fill(); c.lineWidth = 5; c.stroke(); });
+        c.font = '800 ' + 26 * f + 'px ' + FF; c.fillStyle = '#777'; c.textAlign = 'left'; c.fillText('JAN', ix + 40 * f, y + bh - 36 * f);
+        c.textAlign = 'center'; c.fillText('JUN', ix + iw / 2, y + bh - 36 * f); c.textAlign = 'right'; c.fillText('DEC', ix + iw - 40 * f, y + bh - 36 * f); c.textAlign = 'left';
+      }
+      y += bh + 6 * f;
+    }
+    // 질문/답
+    var ls = 30 * f, vs = 44 * f, vlh = vs * 1.45;
+    m.items.forEach(function (it) {
+      y += 30 * f;
+      text(it.l, ix, y + ls * .7, '700 ' + ls + 'px ' + FF, '#777');
+      y += ls * 1.6;
+      c.font = '700 ' + vs + 'px ' + FF;
+      wrapText(c, it.v, iw).forEach(function (ln) { text(ln, ix, y + vlh / 2, '700 ' + vs + 'px ' + FF, INKC); y += vlh; });
+    });
+    // 하단 브랜드
+    y += 46 * f;
+    if (draw) { c.strokeStyle = 'rgba(22,22,22,.4)'; c.lineWidth = 4; c.setLineDash([16 * f, 12 * f]); c.beginPath(); c.moveTo(ix, y); c.lineTo(ix + iw, y); c.stroke(); c.setLineDash([]); }
+    y += 56 * f;
+    if (draw) {
+      c.font = '800 ' + 28 * f + 'px ' + MONO; c.fillStyle = INKC; c.textAlign = 'left'; c.fillText('2026 RECAP WITH FRIENDS', ix, y);
+      c.textAlign = 'right'; c.fillText(m.tag, ix + iw, y); c.textAlign = 'left';
+    }
+    y += 40 * f + pad - 20 * f;
+    return y - Y;
+  }
+
+  async function renderCardCanvas(s, idx) {
+    var m = s.card;
+    try { if (document.fonts && document.fonts.load) { await Promise.all([document.fonts.load('800 40px "Pretendard Variable"'), document.fonts.load('700 30px "Pretendard Variable"'), document.fonts.load('800 28px "IBM Plex Mono"')]); await document.fonts.ready; } } catch (e) {}
+    var canvas = document.createElement('canvas'); canvas.width = CW; canvas.height = CH;
+    var c = canvas.getContext('2d');
+    var imgs = { photo: m.photo && m.photo.dataUrl ? await loadImg(m.photo.dataUrl) : null };
+    drawBg(c, s.theme || 'paper', idx);
+    var f = 1, H = layoutCard(c, m, f, 90, 0, false, imgs);
+    while (H > 1500 && f > 0.6) { f -= 0.05; H = layoutCard(c, m, f, 90, 0, false, imgs); }
+    var Y = Math.max(150, (CH - H) / 2 - 20), X = 90, W = 900;
+    // 그림자 + 카드
+    rr(c, X + 16, Y + 16, W, H, 56); c.fillStyle = INKC; c.fill();
+    rr(c, X, Y, W, H, 56); c.fillStyle = m.bg || '#fff'; c.fill(); c.strokeStyle = INKC; c.lineWidth = 7; c.stroke();
+    c.save(); c.translate(X + W / 2, Y); c.rotate(-2 * Math.PI / 180); c.fillStyle = 'rgba(217,249,80,.9)'; c.fillRect(-100, -30, 200, 54); c.strokeStyle = 'rgba(22,22,22,.5)'; c.lineWidth = 3; c.strokeRect(-100, -30, 200, 54); c.restore();
+    layoutCard(c, m, f, X, Y, true, imgs);
+    // 상단 라벨
+    c.font = '800 34px ' + MONO; c.textBaseline = 'middle'; c.textAlign = 'center';
+    var lw = c.measureText('2026 RECAP').width + 56; rr(c, CW / 2 - lw / 2, 80, lw, 62, 31); c.fillStyle = INKC; c.fill();
+    c.fillStyle = '#D9F950'; c.fillText('2026 RECAP', CW / 2, 112);
+    return canvas;
+  }
+
   async function saveCard(btn, s) {
     var old = btn.textContent; btn.disabled = true; btn.textContent = '⏳ 만드는 중...'; paused = true;
     try {
-      var h2c = await loadH2C();
-      var el = root.querySelector('#rp-cap');
-      document.documentElement.classList.add('rp-static');
-      var canvas = await h2c(el, { backgroundColor: null, scale: 3, useCORS: true, logging: false });
-      document.documentElement.classList.remove('rp-static');
+      var canvas = await renderCardCanvas(s, idx);
       var blob = await new Promise(function (r) { canvas.toBlob(r, 'image/png'); });
       if (!blob) throw new Error('blob');
       var name = '2026-recap-' + s.save + '.png';
@@ -330,9 +489,8 @@
       var url = URL.createObjectURL(blob), a = document.createElement('a');
       a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-      if (typeof showToast === 'function') showToast('이미지가 저장됐어요!');
+      if (typeof showToast === 'function') showToast('이미지가 저장됐어요! (1080×1920)');
     } catch (e) {
-      document.documentElement.classList.remove('rp-static');
       if (typeof showToast === 'function') showToast('이미지 저장에 실패했어요. 화면 캡처로 저장해 주세요 🙏');
     }
     btn.disabled = false; btn.textContent = old; paused = false;
