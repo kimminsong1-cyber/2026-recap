@@ -36,6 +36,7 @@
     <span class="tag mono">GAME 1 · 복주머니</span>
     <span class="row" style="gap:6px;align-items:center">
       <span id="status" class="pill">연결 전</span>
+      <button id="btn-log" class="chip hidden" type="button">📜 덕담 기록</button>
       <button id="btn-end" class="chip hidden" type="button">마치기</button>
     </span>
   </div>
@@ -164,6 +165,16 @@
     </div>
   </div>
 
+  <!-- LOG -->
+  <div id="log-modal" class="modal hidden">
+    <div class="neo-box" style="width:100%;max-width:420px;padding:20px">
+      <span class="tag mono">LOG</span>
+      <h2 style="font-size:20px;margin:10px 0 10px;font-weight:900">📜 주고 받은 덕담 기록</h2>
+      <div id="log-list" style="max-height:52vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px"></div>
+      <button id="btn-log-close" class="neo-btn" style="width:100%;margin-top:12px">닫기</button>
+    </div>
+  </div>
+
   <!-- END -->
   <div id="end-modal" class="modal hidden">
     <div class="neo-box" style="width:100%;max-width:420px;padding:20px">
@@ -222,6 +233,7 @@
   let retries = 0, retryTimer = null, pongTimer = null;
   let outbox = [];
   let sentCount = 0, recvCount = 0;
+  const msgLog = [];
   let inGame = false;
 
   if (/KAKAOTALK/i.test(navigator.userAgent)) $('kakao-warn').classList.remove('hidden');
@@ -457,6 +469,7 @@
   function updateCounter() { $('counter').textContent = '보낸 ' + sentCount + ' · 받은 ' + recvCount; }
 
   function enterCompose() {
+    if (mode === 'landed' && pouch) { addToPile(pouch, false); pouch = null; }
     mode = 'compose';
     $('compose').classList.remove('hidden');
     $('msg').value = '';
@@ -471,6 +484,7 @@
     $('lobby').classList.add('hidden');
     $('game').classList.remove('hidden');
     $('btn-end').classList.remove('hidden');
+    $('btn-log').classList.remove('hidden');
     resize();
     updateCounter();
     enterCompose();
@@ -492,18 +506,18 @@
   $('btn-random').onclick = () => { $('msg').value = rnd(BLESSINGS).slice(0, 40); };
 
   /* ---------- drawing ---------- */
-  function drawPouch(x, y, s, rot) {
+  function drawPouch(x, y, s, rot, alt, badge) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
     ctx.lineWidth = 3; ctx.strokeStyle = '#161616'; ctx.lineJoin = 'round';
     // body
-    ctx.fillStyle = '#FF4D8D';
+    ctx.fillStyle = alt ? '#D9F950' : '#FF4D8D';
     ctx.beginPath();
     ctx.moveTo(-s * .55, -s * .2);
     ctx.bezierCurveTo(-s * 1.1, s * .3, -s * .8, s * .95, 0, s * .95);
     ctx.bezierCurveTo(s * .8, s * .95, s * 1.1, s * .3, s * .55, -s * .2);
     ctx.closePath(); ctx.fill(); ctx.stroke();
     // ruffle
-    ctx.fillStyle = '#FFB8D2';
+    ctx.fillStyle = alt ? '#F1FFB5' : '#FFB8D2';
     ctx.beginPath();
     ctx.moveTo(-s * .6, -s * .18);
     ctx.quadraticCurveTo(-s * .8, -s * .7, -s * .35, -s * .55);
@@ -512,14 +526,15 @@
     ctx.quadraticCurveTo(s * .8, -s * .7, s * .6, -s * .18);
     ctx.closePath(); ctx.fill(); ctx.stroke();
     // string + knot
-    ctx.strokeStyle = '#161616'; ctx.fillStyle = '#D9F950';
+    ctx.strokeStyle = '#161616'; ctx.fillStyle = alt ? '#FF4D8D' : '#D9F950';
     ctx.beginPath(); ctx.moveTo(-s * .6, -s * .18); ctx.lineTo(s * .6, -s * .18); ctx.stroke();
     ctx.beginPath(); ctx.arc(0, -s * .18, s * .13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     // 福
     ctx.font = '900 ' + Math.round(s * .72) + 'px "Pretendard Variable", Pretendard, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = 4; ctx.strokeStyle = '#161616'; ctx.strokeText('福', 0, s * .42);
-    ctx.fillStyle = '#D9F950'; ctx.fillText('福', 0, s * .42);
+    ctx.fillStyle = alt ? '#FF4D8D' : '#D9F950'; ctx.fillText('福', 0, s * .42);
+    if (badge) { ctx.fillStyle = '#FF2D55'; ctx.lineWidth = 2.5; ctx.strokeStyle = '#161616'; ctx.beginPath(); ctx.arc(s * .7, -s * .55, s * .2, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
     ctx.restore();
   }
 
@@ -532,7 +547,41 @@
   const G_FACTOR = 2.1;     // gravity = H * G_FACTOR  (px/s²)
   const REST = 0.55;
 
-  function floorY() { return H - S * 1.05; }
+  /* ---------- 쌓이는 복주머니 더미 ---------- */
+  let pile = [];
+  const PS = () => S * .56;
+  function pileCols() { return Math.max(2, Math.floor((W - PS()) / (PS() * 1.4))); }
+  function pileMaxRows() { return Math.max(2, Math.floor((H * .3) / (PS() * .85))); }
+  function pileShown() { const cap = pileCols() * pileMaxRows(); return pile.length > cap ? pile.slice(pile.length - cap) : pile; }
+  function pilePos(it, j) {
+    const ps = PS(), cols = pileCols(), r = Math.floor(j / cols), c = j % cols;
+    const x = W / 2 + (c - (cols - 1) / 2 + (r % 2 ? .5 : 0)) * ps * 1.4 + it.jx * ps * .12;
+    const y = H - ps * 1.0 - r * ps * .85 + it.jy * ps * .06;
+    return { x: Math.min(W - ps, Math.max(ps, x)), y: y };
+  }
+  function pileTop() {
+    const n = pileShown().length; if (!n) return H;
+    const rows = Math.ceil(n / pileCols());
+    return H - PS() * 1.0 - (rows - 1) * PS() * .85 - PS() * 1.0;
+  }
+  function addToPile(pp, mine) {
+    if (!pp) return;
+    pile.push({ msg: pp.msg || '', from: pp.from || '', mine: !!mine, opened: !!mine || !!pp.opened, jx: Math.random() * 2 - 1, jy: Math.random() * 2 - 1, rot: (Math.random() - .5) * .5 });
+  }
+  function drawPile() {
+    const sh = pileShown();
+    sh.forEach((it, j) => { const q = pilePos(it, j); drawPouch(q.x, q.y, PS(), it.rot, it.mine, !it.opened); });
+  }
+  function hitPile(p) {
+    const sh = pileShown();
+    for (let j = sh.length - 1; j >= 0; j--) {
+      const q = pilePos(sh[j], j);
+      if (Math.hypot(p.x - q.x, p.y - q.y) < PS() * 1.0) return sh[j];
+    }
+    return null;
+  }
+
+  function floorY() { return pile.length ? Math.min(H - S * 1.05, pileTop() - S * .95) : H - S * 1.05; }
 
   function update(dt) {
     if (!pouch) return;
@@ -577,6 +626,7 @@
 
   function render() {
     ctx.clearRect(0, 0, W, H);
+    drawPile();
     if (!pouch) return;
     if (mode === 'landed' || mode === 'falling') drawShadow(pouch.x, floorY() + S * .98, S);
     if (mode === 'compose') drawShadow(W / 2, homeY() + S * 1.0, S * .9);
@@ -604,6 +654,9 @@
       e.preventDefault();
     } else if (mode === 'landed' && pouch && Math.hypot(p.x - pouch.x, p.y - pouch.y) < S * 1.5) {
       openPouch();
+    } else if (mode === 'idle' || mode === 'landed') {
+      const it = hitPile(p);
+      if (it) openPile(it);
     }
   });
   cv.addEventListener('pointermove', e => {
@@ -649,6 +702,7 @@
     window.track && track('pouch_sent');
     if (!safeSend(payload)) { outbox.push(payload); toast('연결이 끊겨 있어요. 복구되면 자동으로 보낼게요 📡'); }
     sentCount++; updateCounter();
+    msgLog.push({ mine: true, from: myNick, msg: pouch.msg });
     pouch = null; mode = 'idle';
     setHint('✨ 복주머니가 날아갔어요! 답례를 기다리는 중…', H * 0.4);
     toast('🧧 복주머니를 보냈어요!');
@@ -657,6 +711,7 @@
   function receivePouch(d) {
     if (!inGame) return;
     if (mode === 'flying' && pouch) launchSent();
+    if (mode === 'landed' && pouch) { addToPile(pouch, false); pouch = null; }
     recvCount++; updateCounter();
     $('compose').classList.add('hidden');
     $('open-modal').classList.add('hidden');
@@ -675,13 +730,25 @@
       from: String(d.from || peerNick || '상대').slice(0, 10)
     };
     peerNick = pouch.from;
+    msgLog.push({ mine: false, from: pouch.from, msg: pouch.msg });
     mode = 'falling';
     setHint('');
     toast('🧧 ' + pouch.from + '님이 복주머니를 던졌어요!');
     if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {}
   }
 
+  function openPile(it) {
+    it.opened = true;
+    $('open-from').textContent = (it.mine ? 'TO · ' + peerNick + ' (내가 보낸)' : 'FROM · ' + it.from);
+    $('open-msg').textContent = it.msg || '(빈 복주머니)';
+    $('btn-reply').classList.toggle('hidden', !!it.mine);
+    $('btn-keep').textContent = it.mine ? '닫기' : '조금 더 보기';
+    $('open-modal').classList.remove('hidden');
+    if (navigator.vibrate) try { navigator.vibrate(20); } catch (e) {}
+  }
   function openPouch() {
+    pouch.opened = true;
+    $('btn-reply').classList.remove('hidden'); $('btn-keep').textContent = '조금 더 보기';
     $('open-from').textContent = 'FROM · ' + pouch.from;
     $('open-msg').textContent = pouch.msg || '(빈 복주머니)';
     $('open-modal').classList.remove('hidden');
@@ -693,6 +760,24 @@
     enterCompose();
     setTimeout(() => $('msg').focus(), 50);
   };
+
+  /* ---------- 덕담 기록 ---------- */
+  $('btn-log').onclick = () => {
+    const box = $('log-list'); box.innerHTML = '';
+    if (!msgLog.length) box.innerHTML = '<div style="font-size:13px;font-weight:800;color:#555">아직 주고받은 덕담이 없어요</div>';
+    msgLog.forEach(m => {
+      const d = document.createElement('div');
+      d.style.cssText = 'border:2px solid #161616;border-radius:10px;padding:10px 12px;font-weight:800;font-size:14px;line-height:1.55;word-break:keep-all;white-space:pre-wrap;background:' + (m.mine ? '#F1FFB5' : '#FFE3EE');
+      const h = document.createElement('div');
+      h.style.cssText = 'font-size:11px;font-weight:900;margin-bottom:3px;color:#555';
+      h.textContent = m.mine ? '나 → ' + peerNick : m.from + ' → 나';
+      const t = document.createElement('div'); t.textContent = m.msg || '(빈 복주머니)';
+      d.appendChild(h); d.appendChild(t); box.appendChild(d);
+    });
+    $('log-modal').classList.remove('hidden');
+    box.scrollTop = box.scrollHeight;
+  };
+  $('btn-log-close').onclick = () => $('log-modal').classList.add('hidden');
 
   /* ---------- end ---------- */
   $('btn-end').onclick = () => {
