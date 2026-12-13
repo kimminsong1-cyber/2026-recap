@@ -145,7 +145,7 @@
     c.push('.pol.sm{width:44%;padding:6px 6px 0}.pol.sm .cap{font-size:14px;min-height:28px;padding:4px 3px 6px}.pol.sm .cap.empty{min-height:12px}');
     c.push('.mpol{width:100%;max-width:300px;margin-top:20px}.mpol .pol.big{width:100%}');
     // 카드 스타일의 사진/장식 제거
-    c.push('.st-card .rp-deco{z-index:4}.st-card .rp-bg::before,.st-card .rp-bg::after{display:none}.st-card .rp-bg{box-shadow:none}.st-card .stk{filter:none}');
+    c.push('.st-card .rp-bg::before,.st-card .rp-bg::after{display:none}.st-card .rp-bg{box-shadow:none}.st-card .stk{filter:none}');
     c.push('.st-card .pol{background:none;box-shadow:none;padding:0;transform:none;animation:rpUp .6s ease .3s forwards}');
     c.push('.st-card .pol .ph{border-radius:14px}.st-card .pin,.st-card .tape2{display:none}');
     c.push('.st-card .pol .cap{font-family:' + FF + ';font-size:12px;font-weight:600;color:#777;min-height:0;padding:6px 2px 0;justify-content:flex-start;text-align:left}');
@@ -523,8 +523,8 @@
       var g = c.createRadialGradient(CW / 2, CH / 2, CH * .28, CW / 2, CH / 2, CH * .78);
       g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.2)');
       c.fillStyle = g; c.fillRect(0, 0, CW, CH);
-      drawDeco(c, deco);
     }
+    drawDeco(c, deco);   // 도형·스티커는 항상 내용 뒤(배경 바로 위)
   }
 
   function drawPhotoCover(c, im, p, x, y, w, h) {
@@ -738,7 +738,6 @@
       rr(c, X, Y, W, H, 64); c.fillStyle = '#fff'; c.fill(); c.restore();
       layoutCardStyle(c, m, f, X, Y, true, imgs);
     }
-    if (!diary) drawDeco(c, dinfo);   // 카드 스타일 도형은 카드 위에 반투명으로
     // 상단 라벨
     c.font = '700 32px ' + MONO; c.textBaseline = 'middle'; c.textAlign = 'center';
     var lw = c.measureText('2026 RECAP').width + 56; rr(c, CW / 2 - lw / 2, 80, lw, 62, 31); c.fillStyle = INKC; c.fill();
