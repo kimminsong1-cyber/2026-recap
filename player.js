@@ -488,9 +488,13 @@
       i.onload = function () { res(i); }; i.onerror = function () { res(null); }; i.src = src;
     });
   }
+  // 원격 사진은 fetch → blob 으로 받아서 같은 출처 이미지로 그림 (브라우저 캐시/CORS 때문에 캔버스가 오염되는 것 방지)
   function loadPhoto(src) {
     if (!src) return Promise.resolve(null);
-    return loadImg(src, !/^data:/i.test(src));
+    if (/^(data|blob):/i.test(src)) return loadImg(src, false);
+    return fetch(src, { mode: 'cors', cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.blob(); })
+      .then(function (b) { return loadImg(URL.createObjectURL(b), false); })
+      .catch(function () { return loadImg(src, true); });
   }
 
   function patternFill(c, img, alpha, mode, x, y, w, h) {
@@ -696,7 +700,8 @@
     return y - SY;
   }
 
-  async function renderCardCanvas(s) {
+  async function renderCardCanvas(s, level) {
+    level = level || 0;
     var m = s.card, diary = STY === 'diary';
     var corpus = [m.t2, m.sub, m.tag, m.nick, '2026 RECAP WITH FRIENDS JAN JUN DEC'].concat(m.items.map(function (it) { return it.l + it.v; }), (m.photos || []).map(function (p) { return p.caption || ''; })).join(' ');
     try {
@@ -712,9 +717,9 @@
     var c = canvas.getContext('2d');
     var lib = decoLib(STY), kinds = Object.keys(lib);
     var res = await Promise.all([
-      loadImg(svgUri(fiberSvg(1100)), false), loadImg(svgUri(grainSvg(830)), false)
-    ].concat(kinds.map(function (k) { return loadImg(svgUri(lib[k].replace('<svg', '<svg width="300" height="300"')), false); }),
-      (m.photos || []).map(function (p) { return loadPhoto(p.dataUrl); })));
+      level ? null : loadImg(svgUri(fiberSvg(1100)), false), level ? null : loadImg(svgUri(grainSvg(830)), false)
+    ].concat(kinds.map(function (k) { return level ? null : loadImg(svgUri(lib[k].replace('<svg', '<svg width="300" height="300"')), false); }),
+      (m.photos || []).map(function (p) { return level > 1 ? null : loadPhoto(p.dataUrl); })));
     var tex = { fiber: res[0], grain: res[1] }, stickers = {};
     kinds.forEach(function (k, i) { stickers[k] = res[2 + i]; });
     var imgs = res.slice(2 + kinds.length);
@@ -774,8 +779,14 @@
   async function saveCard(btn, s) {
     var old = btn.textContent; btn.disabled = true; btn.textContent = '⏳ 만드는 중...'; paused = true;
     try {
-      var canvas = await renderCardCanvas(s);
-      var blob = await new Promise(function (r) { canvas.toBlob(r, 'image/png'); });
+      var blob = null, lv = 0;
+      for (; lv < 3 && !blob; lv++) {       // 보안 오류(캔버스 오염)가 나면 질감→사진 순으로 빼고 다시 시도
+        try {
+          var canvas = await renderCardCanvas(s, lv);
+          blob = await new Promise(function (r) { try { canvas.toBlob(r, 'image/png'); } catch (e2) { r('ERR:' + (e2 && e2.name)); } });
+          if (typeof blob === 'string') { console.warn('card save', blob, 'level', lv); blob = null; }
+        } catch (e3) { console.warn('card save level', lv, e3); blob = null; }
+      }
       if (!blob) throw new Error('blob');
       var file = new File([blob], '2026-recap-' + s.save + '.png', { type: 'image/png' });
       showPreview(blob, file);
