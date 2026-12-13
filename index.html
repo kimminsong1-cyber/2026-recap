@@ -144,6 +144,8 @@
         <button onclick="goStep(1)" id="nav-1" class="px-2.5 py-1 rounded border-2 border-[#161616] bg-white">곡선</button>
         <button onclick="goStep(2)" id="nav-2" class="px-2.5 py-1 rounded border-2 border-[#161616] bg-white">문답</button>
         <button onclick="goStep(3)" id="nav-3" class="px-2.5 py-1 rounded border-2 border-[#161616] bg-white">결과</button>
+        <button onclick="saveDraft(false)" id="btn-draft-save" class="hidden px-2.5 py-1 rounded border-2 border-[#161616] bg-[#D9F950] font-black whitespace-nowrap">💾 임시저장</button>
+        <span id="draft-status" class="hidden text-[10px] font-medium text-neutral-500 whitespace-nowrap pl-0.5"></span>
       </div>
     </div>
   </header>
@@ -160,7 +162,7 @@
         <p class="text-sm text-neutral-700 leading-relaxed">기록으로 남기거나, 복을 주고받거나, 액운을 털어내거나. 하나 골라 시작해 보세요!</p>
       </div>
 
-      <a href="javascript:void(0)" onclick="goStep(0)" class="neo-box block p-5 rounded-2xl no-underline text-inherit hover:-translate-y-0.5">
+      <a href="javascript:void(0)" onclick="goToRecap()" class="neo-box block p-5 rounded-2xl no-underline text-inherit hover:-translate-y-0.5">
         <div class="flex items-center gap-4">
           <div class="text-4xl">📝</div>
           <div class="flex-1">
@@ -199,6 +201,15 @@
 
     <!-- STEP 0: LANDING & SETUP -->
     <section id="step-0" class="hidden space-y-6">
+      <!-- Draft restore banner (shown only if draft exists) -->
+      <div id="draft-restore-banner" class="hidden neo-box-sm p-3.5 rounded-xl bg-[#D9F950]/60 flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs font-black">💾 이전에 작성 중이던 내용이 있어요!</div>
+        <div class="flex items-center gap-2">
+          <button onclick="restoreDraft()" class="neo-btn px-3 py-1.5 rounded-lg text-xs font-black bg-[#161616] text-[#D9F950]">불러오기</button>
+          <button onclick="discardDraft()" class="neo-btn px-3 py-1.5 rounded-lg text-xs font-black bg-white text-[#161616]">새로 시작</button>
+        </div>
+      </div>
+
       <div class="neo-box p-6 sm:p-8 rounded-2xl relative overflow-hidden">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <span class="font-mono-kitsch text-xs font-bold px-2.5 py-1 bg-[#D9F950] border-2 border-[#161616] rounded-full">
@@ -699,6 +710,108 @@
       stamps: {}
     };
 
+    /* ==========================================
+       DRAFT AUTO-SAVE (localStorage)
+    ========================================== */
+    const DRAFT_KEY = 'r26_draft';
+
+    function saveDraft(isAuto = false) {
+      try {
+        const nickInput = document.getElementById('input-nickname');
+        const groupInput = document.getElementById('input-group');
+        const draftData = {
+          nickname: state.nickname || (nickInput ? nickInput.value.trim() : ''),
+          group: state.group || (groupInput ? groupInput.value.trim() : ''),
+          theme: state.theme,
+          months: state.months,
+          sections: state.sections,
+          stamps: state.stamps,
+          savedAt: new Date().toISOString()
+        };
+        try {
+          localStorage.setItem(DRAFT_KEY, JSON.stringify(draftData));
+        } catch (quotaErr) {
+          // 사진 용량이 너무 크면 사진 없이 저장
+          const stripped = JSON.parse(JSON.stringify(draftData));
+          stripped.months = stripped.months.map(m => ({ ...m, photo: m.photo ? { ...m.photo, dataUrl: null } : null }));
+          Object.keys(stripped.sections).forEach(k => {
+            if (stripped.sections[k] && stripped.sections[k].photos) {
+              stripped.sections[k].photos = stripped.sections[k].photos.map(p => ({ ...p, dataUrl: null }));
+            }
+          });
+          stripped._photosStripped = true;
+          localStorage.setItem(DRAFT_KEY, JSON.stringify(stripped));
+        }
+        _updateDraftUI(isAuto, false);
+        if (!isAuto) showToast('💾 임시저장 완료! 브라우저를 닫아도 내용이 유지돼요.');
+      } catch (e) {
+        console.warn('임시저장 실패:', e);
+        if (!isAuto) showToast('임시저장에 실패했어요. 저장 공간을 확인해 주세요.');
+      }
+    }
+
+    function loadDraft() {
+      try {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    function clearDraft() {
+      try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+      _updateDraftUI(false, true);
+    }
+
+    function restoreDraft() {
+      const draft = loadDraft();
+      if (!draft) { showToast('불러올 임시저장 내용이 없어요.'); return; }
+      state.nickname = draft.nickname || '';
+      state.group = draft.group || '';
+      if (draft.theme) { state.theme = draft.theme; setTheme(draft.theme); }
+      if (Array.isArray(draft.months)) state.months = draft.months;
+      if (draft.sections) state.sections = { ...createInitialSectionsState(), ...draft.sections };
+      state.stamps = draft.stamps || {};
+      const nickInput = document.getElementById('input-nickname');
+      const groupInput = document.getElementById('input-group');
+      if (nickInput) nickInput.value = state.nickname;
+      if (groupInput) groupInput.value = state.group;
+      document.getElementById('draft-restore-banner').classList.add('hidden');
+      const when = draft.savedAt ? new Date(draft.savedAt).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) : '';
+      showToast(`✅ 임시저장 내용을 불러왔어요!${when ? ` (저장: ${when})` : ''}${draft._photosStripped ? ' (사진은 용량 초과로 미포함)' : ''}`);
+    }
+
+    function discardDraft() {
+      clearDraft();
+      document.getElementById('draft-restore-banner').classList.add('hidden');
+      showToast('새로 시작합니다!');
+    }
+
+    function _updateDraftUI(isAuto, cleared) {
+      const statusEl = document.getElementById('draft-status');
+      const btnEl = document.getElementById('btn-draft-save');
+      if (!statusEl || !btnEl) return;
+      const inEditing = state.step >= 0 && state.step <= 2;
+      btnEl.classList.toggle('hidden', !inEditing);
+      statusEl.classList.toggle('hidden', !inEditing || cleared);
+      if (inEditing && !cleared) {
+        const now = new Date();
+        const t = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+        statusEl.textContent = isAuto ? `자동저장 ${t}` : `저장됨 ${t}`;
+      }
+    }
+
+    function goToRecap() {
+      const draft = loadDraft();
+      if (draft) document.getElementById('draft-restore-banner').classList.remove('hidden');
+      else document.getElementById('draft-restore-banner').classList.add('hidden');
+      goStep(0);
+    }
+
+    // 1분마다 자동저장 (편집 중일 때만)
+    setInterval(() => {
+      if (state.step >= 0 && state.step <= 2) saveDraft(true);
+    }, 60000);
+
     let activeCropTarget = null;
     let tempCrop = { x: 50, y: 50, scale: 100, fit: 'cover', caption: '' };
 
@@ -903,6 +1016,7 @@
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       updateReturnBar();
+      _updateDraftUI(false, state.step > 2);
     }
 
     function startRecap() {
@@ -1900,6 +2014,7 @@
         markOwned(state.recapId);
         window.track && track('recap_saved');
         try { localStorage.setItem('r26_seen_' + state.recapId, String(countAllComments())); } catch (e) {}
+        clearDraft();
         const shareUrl = `${window.location.origin}${window.location.pathname}?id=${state.recapId}`;
         history.replaceState(null, '', `?id=${state.recapId}`);
         updateDbBanner();
@@ -2775,9 +2890,13 @@
         const loaded = await loadFromDbById(idParam, false);
         if (!loaded) goHome();
       } else if (params.get('go') === 'recap') {
+        // draft가 있으면 step-0에서 배너 표시
+        const draft = loadDraft();
+        if (draft) document.getElementById('draft-restore-banner').classList.remove('hidden');
         goStep(0);
       } else {
         goHome();
+        // 홈에서 연말결산 버튼 클릭 시 draft 체크는 goStep(0) 진입 시 처리
       }
     })();
   </script>
