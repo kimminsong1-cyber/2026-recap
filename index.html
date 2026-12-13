@@ -2275,8 +2275,8 @@
       });
     }
     function updateStyleBtns() {
-      document.body.classList.toggle('sty-card', ((window.getRecapStyle && getRecapStyle()) || 'diary') === 'card');
-      var cur = (window.getRecapStyle && getRecapStyle()) || 'diary';
+      document.body.classList.toggle('sty-card', ((window.getRecapStyle && getRecapStyle()) || 'card') === 'card');
+      var cur = (window.getRecapStyle && getRecapStyle()) || 'card';
       document.querySelectorAll('.sty-btn').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-sty') === cur); });
     }
     window.updateStyleBtns = updateStyleBtns;
